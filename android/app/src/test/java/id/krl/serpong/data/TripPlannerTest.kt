@@ -36,10 +36,10 @@ class TripPlannerTest {
     fun `berangkat boards at home station and arrives after travel time`() {
         val plan = TripPlanner.plan(doc, TripMode.BERANGKAT, "SRP", "THB", LocalTime.of(5, 0), monday)!!
         assertEquals(Direction.TANAH_ABANG, plan.route.direction)
-        assertEquals(40L, plan.route.estimatedMinutes)
+        assertEquals(36L, plan.route.estimatedMinutes)
         val first = plan.trips.first()
         assertEquals(LocalTime.of(6, 15), first.boardingTime)
-        assertEquals(LocalTime.of(6, 55), first.arrivalTime)
+        assertEquals(LocalTime.of(6, 51), first.arrivalTime)
         assertTrue(first.isNext)
     }
 
@@ -49,10 +49,10 @@ class TripPlannerTest {
         assertEquals(Direction.RANGKASBITUNG, plan.route.direction)
         assertEquals("THB", plan.route.origin.code)
         assertEquals("SRP", plan.route.destination.code)
-        // KA 1600 melintas Serpong 17:50 => naik di Tanah Abang 17:10, tiba Serpong 17:50
+        // KA 1600 melintas Serpong 17:50 => naik di Tanah Abang 17:14 (36 mnt), tiba Serpong 17:50
         val first = plan.trips.first()
         assertEquals("1600", first.schedule.trainId)
-        assertEquals(LocalTime.of(17, 10), first.boardingTime)
+        assertEquals(LocalTime.of(17, 14), first.boardingTime)
         assertEquals(LocalTime.of(17, 50), first.arrivalTime)
         assertTrue(first.isNext)
     }
@@ -91,14 +91,41 @@ class TripPlannerTest {
             now = LocalTime.of(9, 0),
             date = monday
         )
-        // 1600 naik 17:10 (sebelum 17:30) tidak ikut; 1602 naik 17:35; 1604 naik 18:25
+        // 1600 naik 17:14 (sebelum 17:30) tidak ikut; 1602 naik 17:39; 1604 naik 18:29
         assertEquals(listOf("1602", "1604"), recs.map { it.schedule.trainId })
         val optimal = recs.first()
         assertEquals(RecommendationTier.OPTIMAL, optimal.tier)
-        assertEquals(LocalTime.of(17, 35), optimal.boardingTime)
+        assertEquals(LocalTime.of(17, 39), optimal.boardingTime)
         assertEquals(LocalTime.of(18, 15), optimal.estimatedArrival)
-        assertEquals(5L, optimal.bufferMinutes)
+        assertEquals(9L, optimal.bufferMinutes)
         assertNotNull(recs.last().tier)
         assertEquals(RecommendationTier.BACKUP, recs.last().tier)
+    }
+
+    @Test
+    fun `pulang uses train origin to drop trains that never passed the work station`() {
+        // Kereta ke Rangkasbitung: satu berawal dari Tanah Abang, satu berawal dari Serpong.
+        val docOrigin = doc.copy(
+            schedules = listOf(
+                TrainSchedule("1700", Direction.RANGKASBITUNG, "RANGKASBITUNG", "18:00", both, origin = "THB", terminus = "RK"),
+                TrainSchedule("1702", Direction.RANGKASBITUNG, "RANGKASBITUNG", "18:20", both, origin = "SRP", terminus = "RK")
+            )
+        )
+        // Pulang dari Kebayoran (sebelum Serpong) ke Serpong: hanya KA 1700 yang melewati Kebayoran.
+        val plan = TripPlanner.plan(docOrigin, TripMode.PULANG, "SRP", "KBY", LocalTime.of(17, 0), monday)!!
+        assertEquals(listOf("1700"), plan.trips.map { it.schedule.trainId })
+    }
+
+    @Test
+    fun `berangkat excludes trains whose terminus is before the work station`() {
+        val docTerminus = doc.copy(
+            schedules = listOf(
+                TrainSchedule("1800", Direction.RANGKASBITUNG, "PARUNG PANJANG", "06:00", both, origin = "THB", terminus = "PRP"),
+                TrainSchedule("1802", Direction.RANGKASBITUNG, "RANGKASBITUNG", "06:20", both, origin = "THB", terminus = "RK")
+            )
+        )
+        // Kerja di Tigaraksa (setelah Parung Panjang): KA 1800 berhenti di PRP.
+        val plan = TripPlanner.plan(docTerminus, TripMode.BERANGKAT, "SRP", "TGS", LocalTime.of(5, 0), monday)!!
+        assertEquals(listOf("1802"), plan.trips.map { it.schedule.trainId })
     }
 }

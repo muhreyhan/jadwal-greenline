@@ -6,10 +6,9 @@ Aplikasi Android ringan (*offline-first*, tanpa backend server) untuk memantau j
 
 ```text
 .
-├── .github/workflows/update_jadwal.yml   # GitHub Actions mingguan untuk update JSON
-├── data/jadwal_serpong.json              # Data jadwal KRL (hasil scraper)
-├── scraper.py                            # Scraper Python jadwal KRL Stasiun Serpong
-├── requirements.txt                      # Dependensi Python
+├── .github/workflows/update_jadwal.yml   # GitHub Actions (manual) untuk membangun ulang JSON dari GTFS
+├── data/jadwal_serpong.json              # Data jadwal KRL (format v2, dibangun dari GTFS Gapeka)
+├── scripts/build_schedule.py             # Pembangun jadwal dari feed GTFS KRL Jabodetabek (tanpa dependensi)
 └── android/                              # Proyek Android (Kotlin, Compose, Glance, WorkManager)
     └── app/src/main/assets/jadwal_serpong.json
 ```
@@ -35,18 +34,28 @@ Ada dua cara untuk mengarahkan aplikasi ke repository GitHub Anda:
 1. Push seluruh repository ini ke GitHub.
 2. Buka tab **Settings → Actions → General** di repository GitHub Anda, lalu pada bagian **Workflow permissions** pilih **Read and write permissions** (agar workflow bisa melakukan `git commit` dan `git push`).
 3. Buka tab **Actions → Update Jadwal KRL Serpong**:
-   - Workflow sudah aktif untuk berjalan otomatis setiap minggu (`cron: "0 17 * * 0"`, Senin 00:00 WIB).
-   - Anda juga dapat menjalankannya kapan saja secara manual lewat tombol **Run workflow** (`workflow_dispatch`).
+   - Workflow dijalankan **manual** lewat tombol **Run workflow** dan meminta URL zip GTFS (tidak ada jadwal otomatis karena sumber GTFS tidak punya URL tetap).
 
-## Menjalankan Scraper Secara Lokal
+## Sumber Data Jadwal
+
+`data/jadwal_serpong.json` (format v2) dibangun dari feed GTFS **KRL Jabodetabek – GAPEKA 2026** (KP DJKA 116/2026, berlaku 1 Desember 2026), dikumpulkan oleh proyek pihak ketiga [teman-kereta](https://github.com/azizuzezo/teman-kereta). Catatan penting:
+
+- Sumber tidak menyatakan lisensi pemakaian ulang; pastikan Anda berhak memakainya sebelum mendistribusikan aplikasi.
+- GAPEKA tidak membedakan hari kerja dan akhir pekan, sehingga semua kereta dianggap berjalan setiap hari. KA fakultatif dikecualikan.
+- Jam di stasiun antara (mis. Jurangmangu) berupa interpolasi pada sumbernya; hanya titik waktu tertentu (mis. Tanah Abang, Serpong) yang resmi.
+- Data ini adalah jadwal statis, **bukan** data keterlambatan/real-time.
+
+Format v2: tiap kereta satu baris `["<no KA>", "<TA|RK>", "<stasiun asal>", "<stasiun terakhir>", "HH:MM"]` (TA = menuju Tanah Abang, RK = menuju Rangkasbitung).
+
+## Membangun Ulang Jadwal Secara Lokal
 
 ```bash
-pip install -r requirements.txt
-python3 scraper.py --output data/jadwal_serpong.json
-python3 scraper.py --validate-only --output data/jadwal_serpong.json
+python3 scripts/build_schedule.py --gtfs krl-jabodetabek.zip       # atau URL https://...
+python3 scripts/build_schedule.py --validate-only
+python3 scripts/build_schedule.py --gtfs krl-jabodetabek.zip --print-offsets
 ```
 
-Jika `data/jadwal_serpong.json` diperbarui secara lokal, salin juga ke `android/app/src/main/assets/jadwal_serpong.json` sebelum membangun APK baru.
+Skrip menulis `data/jadwal_serpong.json` sekaligus menyalinnya ke `android/app/src/main/assets/`. Opsi `--print-offsets` mencetak menit dari Tanah Abang per stasiun untuk tabel `GreenLineRoute` di aplikasi.
 
 ## Build Aplikasi Android
 

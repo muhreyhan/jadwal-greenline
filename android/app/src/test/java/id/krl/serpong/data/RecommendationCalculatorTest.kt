@@ -38,8 +38,8 @@ class RecommendationCalculatorTest {
 
         val optimal = recommendations.first { it.tier == RecommendationTier.OPTIMAL }
         assertEquals("06:15", optimal.schedule.departureTime)
-        assertEquals(LocalTime.of(6, 55), optimal.estimatedArrival)
-        assertEquals(5L, optimal.bufferMinutes)
+        assertEquals(LocalTime.of(6, 51), optimal.estimatedArrival)
+        assertEquals(9L, optimal.bufferMinutes)
 
         val backup = recommendations.last()
         assertEquals(RecommendationTier.BACKUP, backup.tier)
@@ -63,7 +63,7 @@ class RecommendationCalculatorTest {
     }
 
     @Test
-    fun `jurangmangu uses 28 minute travel time and preserves startsFromSerpong flag`() {
+    fun `jurangmangu uses 23 minute travel time and preserves startsFromSerpong flag`() {
         val multiStationDoc = sampleDoc.copy(
             stations = listOf(
                 StationScheduleGroup("SRP", "SERPONG", 40L, sampleDoc.schedules),
@@ -91,7 +91,7 @@ class RecommendationCalculatorTest {
 
         val optimal = recs.first { it.tier == RecommendationTier.OPTIMAL }
         assertEquals("06:27", optimal.schedule.departureTime)
-        assertEquals(LocalTime.of(6, 55), optimal.estimatedArrival)
+        assertEquals(LocalTime.of(6, 50), optimal.estimatedArrival)
         assertTrue(recs.first { it.schedule.trainId == "1607" }.schedule.startsFromSerpong)
     }
 
@@ -142,11 +142,11 @@ class RecommendationCalculatorTest {
         val toTanahAbang = GreenLineRoute.resolveRoute("SRP", "JMG")!!
         assertEquals(Direction.TANAH_ABANG, toTanahAbang.direction)
         assertEquals(listOf("SRP", "RWB", "SDM", "JMG"), toTanahAbang.stationsPassed.map { it.code })
-        assertEquals(12L, toTanahAbang.estimatedMinutes)
+        assertEquals(13L, toTanahAbang.estimatedMinutes)
 
         val outbound = GreenLineRoute.resolveRoute("SRP", "PRP")!!
         assertEquals(Direction.RANGKASBITUNG, outbound.direction)
-        assertEquals(listOf("SRP", "CSK", "CCY", "PRP"), outbound.stationsPassed.map { it.code })
+        assertEquals(listOf("SRP", "CSK", "CCY", "JTK", "PRP"), outbound.stationsPassed.map { it.code })
 
         assertEquals(null, GreenLineRoute.resolveRoute("SRP", "SRP"))
     }

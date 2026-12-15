@@ -1,2207 +1,392 @@
 {
-  "schema_version": 1,
-  "station_code": "SRP",
-  "station_name": "SERPONG",
-  "last_updated": "2026-12-15T00:00:00+07:00",
-  "schedules": [
-    {
-      "train_id": "1601",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "04:35",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1600",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "04:50",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1603",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "05:00",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1602",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "05:15",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1605",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "05:25",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1604",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "05:40",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1607",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "05:50",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1606",
-      "direction": "RANGKASBITUNG",
-      "destination": "TIGARAKSA",
-      "departure_time": "06:05",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1609",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "06:15",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1608",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "06:30",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1611",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "06:40",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1610",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "06:55",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1613",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "07:05",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1612",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "07:20",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1615",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "07:35",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1614",
-      "direction": "RANGKASBITUNG",
-      "destination": "TIGARAKSA",
-      "departure_time": "07:50",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1617",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "08:05",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1616",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "08:20",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1619",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "08:35",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1618",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "08:50",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1621",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "09:10",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1620",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "09:25",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1623",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "09:45",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1622",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "10:00",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1625",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "10:20",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1624",
-      "direction": "RANGKASBITUNG",
-      "destination": "TIGARAKSA",
-      "departure_time": "10:35",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1627",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "11:00",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1626",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "11:15",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1629",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "11:40",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1628",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "11:55",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1631",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "12:20",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1630",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "12:35",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1633",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "13:00",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1632",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "13:20",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1635",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "13:45",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1634",
-      "direction": "RANGKASBITUNG",
-      "destination": "TIGARAKSA",
-      "departure_time": "14:00",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1637",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "14:25",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1636",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "14:40",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1639",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "15:05",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1638",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "15:20",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1641",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "15:40",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1640",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "15:55",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1643",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "16:15",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1642",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "16:30",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1645",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "16:45",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1644",
-      "direction": "RANGKASBITUNG",
-      "destination": "TIGARAKSA",
-      "departure_time": "17:00",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1647",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "17:15",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1646",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "17:30",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1649",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "17:45",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1648",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "18:00",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1651",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "18:15",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1650",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "18:30",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1653",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "18:50",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1652",
-      "direction": "RANGKASBITUNG",
-      "destination": "TIGARAKSA",
-      "departure_time": "19:05",
-      "days": [
-        "weekday"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1655",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "19:20",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1654",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "19:35",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1657",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "19:55",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1656",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "20:10",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1659",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "20:30",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1658",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "20:45",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1661",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "21:10",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1660",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "21:25",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1663",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "21:50",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1662",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "22:10",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1665",
-      "direction": "TANAH_ABANG",
-      "destination": "TANAH ABANG",
-      "departure_time": "22:35",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": true
-    },
-    {
-      "train_id": "1664",
-      "direction": "RANGKASBITUNG",
-      "destination": "RANGKASBITUNG",
-      "departure_time": "22:55",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    },
-    {
-      "train_id": "1666",
-      "direction": "RANGKASBITUNG",
-      "destination": "PARUNG PANJANG",
-      "departure_time": "23:25",
-      "days": [
-        "weekday",
-        "weekend"
-      ],
-      "starts_from_serpong": false
-    }
-  ],
+  "schema_version": 2,
+  "last_updated": "2026-12-15T10:32:10+07:00",
+  "valid_from": "2026-12-01",
+  "source": "Teman Kereta (dari KP DJKA 116/2026, GAPEKA Jawa) [krl-jabodetabek.zip]",
   "stations": [
     {
       "station_code": "SRP",
       "station_name": "SERPONG",
-      "travel_to_tanah_abang_minutes": 40,
-      "schedules": [
-        {
-          "train_id": "1601",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "04:35",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1600",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "04:50",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1603",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "05:00",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1602",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "05:15",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1605",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "05:25",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1604",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "05:40",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1607",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "05:50",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1606",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "06:05",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1609",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "06:15",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1608",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "06:30",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1611",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "06:40",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1610",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "06:55",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1613",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "07:05",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1612",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "07:20",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1615",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "07:35",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1614",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "07:50",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1617",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "08:05",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1616",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "08:20",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1619",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "08:35",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1618",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "08:50",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1621",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "09:10",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1620",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "09:25",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1623",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "09:45",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1622",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "10:00",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1625",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "10:20",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1624",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "10:35",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1627",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "11:00",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1626",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "11:15",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1629",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "11:40",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1628",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "11:55",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1631",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "12:20",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1630",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "12:35",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1633",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "13:00",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1632",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "13:20",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1635",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "13:45",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1634",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "14:00",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1637",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "14:25",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1636",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "14:40",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1639",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "15:05",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1638",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "15:20",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1641",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "15:40",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1640",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "15:55",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1643",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "16:15",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1642",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "16:30",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1645",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "16:45",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1644",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "17:00",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1647",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "17:15",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1646",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "17:30",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1649",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "17:45",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1648",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "18:00",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1651",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "18:15",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1650",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "18:30",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1653",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "18:50",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1652",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "19:05",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1655",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "19:20",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1654",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "19:35",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1657",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "19:55",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1656",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "20:10",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1659",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "20:30",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1658",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "20:45",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1661",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "21:10",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1660",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "21:25",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1663",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "21:50",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1662",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "22:10",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1665",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "22:35",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1664",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "22:55",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1666",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "23:25",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        }
+      "travel_to_tanah_abang_minutes": 36,
+      "trains": [
+        ["1600", "RK", "SRP", "RK", "03:55"],
+        ["1607", "TA", "PRP", "THB", "04:02"],
+        ["1609", "TA", "SRP", "THB", "04:21"],
+        ["1611", "TA", "PRP", "THB", "04:35"],
+        ["1613", "TA", "PRP", "THB", "04:47"],
+        ["1604", "RK", "SRP", "RK", "04:57"],
+        ["1615", "TA", "RK", "THB", "05:04"],
+        ["1617", "TA", "SRP", "THB", "05:13"],
+        ["1619", "TA", "RK", "THB", "05:23"],
+        ["1608", "RK", "THB", "RK", "05:24"],
+        ["1623", "TA", "RK", "THB", "05:43"],
+        ["1610", "RK", "THB", "RK", "05:46"],
+        ["1612", "RK", "THB", "RK", "05:59"],
+        ["1627", "TA", "RK", "THB", "06:03"],
+        ["1614", "RK", "THB", "TGS", "06:10"],
+        ["1629", "TA", "SRP", "THB", "06:12"],
+        ["1631", "TA", "RK", "THB", "06:23"],
+        ["1616", "RK", "THB", "RK", "06:26"],
+        ["1618", "RK", "THB", "TGS", "06:36"],
+        ["1635", "TA", "RK", "THB", "06:43"],
+        ["1620", "RK", "THB", "RK", "06:46"],
+        ["1637", "TA", "PRP", "THB", "06:53"],
+        ["1639", "TA", "RK", "THB", "07:03"],
+        ["1624", "RK", "THB", "RK", "07:06"],
+        ["1643", "TA", "RK", "THB", "07:23"],
+        ["1628", "RK", "THB", "RK", "07:26"],
+        ["1645", "TA", "TGS", "THB", "07:35"],
+        ["1630", "RK", "THB", "TGS", "07:36"],
+        ["1632", "RK", "THB", "RK", "07:46"],
+        ["1647", "TA", "RK", "THB", "07:49"],
+        ["1649", "TA", "PRP", "THB", "08:00"],
+        ["1636", "RK", "THB", "RK", "08:06"],
+        ["1651", "TA", "RK", "THB", "08:10"],
+        ["1638", "RK", "THB", "TGS", "08:16"],
+        ["1653", "TA", "TGS", "THB", "08:20"],
+        ["1640", "RK", "THB", "RK", "08:27"],
+        ["1655", "TA", "RK", "THB", "08:30"],
+        ["1644", "RK", "THB", "RK", "08:47"],
+        ["1659", "TA", "RK", "THB", "08:50"],
+        ["1646", "RK", "THB", "TGS", "08:57"],
+        ["1661", "TA", "TGS", "THB", "09:00"],
+        ["1663", "TA", "RK", "THB", "09:10"],
+        ["1648", "RK", "THB", "RK", "09:11"],
+        ["1665", "TA", "PRP", "THB", "09:21"],
+        ["1650", "RK", "THB", "PRP", "09:23"],
+        ["1667", "TA", "RK", "THB", "09:31"],
+        ["1652", "RK", "THB", "RK", "09:33"],
+        ["1669", "TA", "TGS", "THB", "09:41"],
+        ["1654", "RK", "THB", "TGS", "09:43"],
+        ["1671", "TA", "RK", "THB", "09:51"],
+        ["1656", "RK", "THB", "RK", "09:53"],
+        ["1673", "TA", "PRP", "SRP", "10:03"],
+        ["1660", "RK", "THB", "RK", "10:13"],
+        ["1675", "TA", "RK", "THB", "10:13"],
+        ["1662", "RK", "THB", "TGS", "10:23"],
+        ["1677", "TA", "TGS", "THB", "10:23"],
+        ["1664", "RK", "THB", "RK", "10:33"],
+        ["1679", "TA", "RK", "THB", "10:33"],
+        ["1666", "RK", "THB", "PRP", "10:43"],
+        ["1681", "TA", "RK", "THB", "10:51"],
+        ["1668", "RK", "THB", "RK", "10:53"],
+        ["1683", "TA", "TGS", "THB", "11:07"],
+        ["1672", "RK", "THB", "RK", "11:13"],
+        ["1685", "TA", "RK", "THB", "11:17"],
+        ["1687", "TA", "PRP", "THB", "11:31"],
+        ["1676", "RK", "THB", "RK", "11:35"],
+        ["1689", "TA", "RK", "THB", "11:41"],
+        ["1678", "RK", "THB", "PRP", "11:45"],
+        ["1691", "TA", "TGS", "THB", "11:51"],
+        ["1680", "RK", "THB", "RK", "11:55"],
+        ["1693", "TA", "RK", "THB", "12:06"],
+        ["1682", "RK", "THB", "RK", "12:13"],
+        ["1695", "TA", "RK", "THB", "12:23"],
+        ["1684", "RK", "THB", "PRP", "12:29"],
+        ["1697", "TA", "PRP", "THB", "12:33"],
+        ["1686", "RK", "THB", "RK", "12:39"],
+        ["1688", "RK", "THB", "PRP", "12:53"],
+        ["1699", "TA", "RK", "THB", "12:53"],
+        ["1690", "RK", "THB", "RK", "13:03"],
+        ["1701", "TA", "PRP", "THB", "13:09"],
+        ["1692", "RK", "THB", "PRP", "13:13"],
+        ["1703", "TA", "RK", "THB", "13:19"],
+        ["1694", "RK", "THB", "RK", "13:28"],
+        ["1705", "TA", "PRP", "THB", "13:32"],
+        ["1707", "TA", "RK", "THB", "13:43"],
+        ["1696", "RK", "THB", "PRP", "13:45"],
+        ["1709", "TA", "PRP", "THB", "13:53"],
+        ["1698", "RK", "THB", "RK", "13:55"],
+        ["1713", "TA", "RK", "THB", "14:03"],
+        ["1700", "RK", "THB", "RK", "14:19"],
+        ["1715", "TA", "RK", "THB", "14:19"],
+        ["1702", "RK", "THB", "RK", "14:32"],
+        ["1717", "TA", "RK", "THB", "14:36"],
+        ["1704", "RK", "THB", "PRP", "14:42"],
+        ["1719", "TA", "PRP", "THB", "14:47"],
+        ["1706", "RK", "THB", "RK", "14:55"],
+        ["1721", "TA", "RK", "THB", "14:59"],
+        ["1708", "RK", "THB", "PRP", "15:05"],
+        ["1723", "TA", "RK", "THB", "15:12"],
+        ["1710", "RK", "THB", "RK", "15:15"],
+        ["1725", "TA", "PRP", "THB", "15:22"],
+        ["1712", "RK", "THB", "PRP", "15:26"],
+        ["1727", "TA", "RK", "THB", "15:32"],
+        ["1714", "RK", "THB", "RK", "15:36"],
+        ["1729", "TA", "SRP", "THB", "15:41"],
+        ["1716", "RK", "THB", "RK", "15:49"],
+        ["1731", "TA", "PRP", "THB", "15:50"],
+        ["1718", "RK", "THB", "PRP", "15:59"],
+        ["1733", "TA", "RK", "THB", "16:01"],
+        ["1735", "TA", "PRP", "THB", "16:11"],
+        ["1720", "RK", "THB", "RK", "16:12"],
+        ["1737", "TA", "RK", "THB", "16:21"],
+        ["1722", "RK", "THB", "PRP", "16:25"],
+        ["1739", "TA", "PRP", "THB", "16:33"],
+        ["1724", "RK", "THB", "RK", "16:36"],
+        ["1741", "TA", "RK", "THB", "16:43"],
+        ["1726", "RK", "THB", "PRP", "16:46"],
+        ["1743", "TA", "PRP", "THB", "16:53"],
+        ["1728", "RK", "THB", "RK", "16:56"],
+        ["1745", "TA", "RK", "THB", "17:03"],
+        ["1730", "RK", "THB", "TGS", "17:06"],
+        ["1747", "TA", "PRP", "THB", "17:13"],
+        ["1732", "RK", "THB", "RK", "17:16"],
+        ["1749", "TA", "RK", "THB", "17:23"],
+        ["1734", "RK", "THB", "PRP", "17:26"],
+        ["1751", "TA", "PRP", "THB", "17:33"],
+        ["1736", "RK", "THB", "RK", "17:36"],
+        ["1753", "TA", "RK", "THB", "17:43"],
+        ["1738", "RK", "THB", "TGS", "17:46"],
+        ["1740", "RK", "THB", "RK", "17:56"],
+        ["1755", "TA", "RK", "THB", "18:01"],
+        ["1742", "RK", "THB", "PRP", "18:06"],
+        ["1757", "TA", "PRP", "THB", "18:10"],
+        ["1744", "RK", "THB", "RK", "18:17"],
+        ["1759", "TA", "RK", "THB", "18:21"],
+        ["1746", "RK", "THB", "TGS", "18:26"],
+        ["1761", "TA", "TGS", "THB", "18:31"],
+        ["1748", "RK", "THB", "RK", "18:36"],
+        ["1763", "TA", "RK", "THB", "18:40"],
+        ["1750", "RK", "THB", "PRP", "18:46"],
+        ["1765", "TA", "PRP", "THB", "18:51"],
+        ["1752", "RK", "THB", "RK", "18:56"],
+        ["1767", "TA", "RK", "THB", "19:01"],
+        ["1754", "RK", "THB", "PRP", "19:06"],
+        ["1769", "TA", "TGS", "THB", "19:11"],
+        ["1771", "TA", "RK", "THB", "19:21"],
+        ["1756", "RK", "THB", "RK", "19:23"],
+        ["1773", "TA", "PRP", "THB", "19:31"],
+        ["1758", "RK", "THB", "PRP", "19:33"],
+        ["1775", "TA", "RK", "THB", "19:41"],
+        ["1760", "RK", "THB", "RK", "19:43"],
+        ["1777", "TA", "TGS", "THB", "19:51"],
+        ["1762", "RK", "THB", "TGS", "19:53"],
+        ["1779", "TA", "RK", "THB", "20:01"],
+        ["1764", "RK", "THB", "RK", "20:03"],
+        ["1781", "TA", "PRP", "THB", "20:11"],
+        ["1766", "RK", "THB", "TGS", "20:13"],
+        ["1783", "TA", "RK", "THB", "20:22"],
+        ["1768", "RK", "THB", "RK", "20:25"],
+        ["1785", "TA", "PRP", "THB", "20:32"],
+        ["1770", "RK", "THB", "TGS", "20:35"],
+        ["1787", "TA", "RK", "THB", "20:43"],
+        ["1772", "RK", "THB", "RK", "20:46"],
+        ["1774", "RK", "THB", "RK", "20:59"],
+        ["1789", "TA", "RK", "THB", "21:03"],
+        ["1776", "RK", "THB", "PRP", "21:09"],
+        ["1778", "RK", "THB", "RK", "21:19"],
+        ["1791", "TA", "RK", "THB", "21:21"],
+        ["1780", "RK", "THB", "PRP", "21:31"],
+        ["1793", "TA", "TGS", "THB", "21:31"],
+        ["1782", "RK", "THB", "RK", "21:46"],
+        ["1795", "TA", "RK", "THB", "21:47"],
+        ["1797", "TA", "TGS", "SRP", "21:57"],
+        ["1784", "RK", "THB", "RK", "22:01"],
+        ["1799", "TA", "RK", "THB", "22:07"],
+        ["1786", "RK", "THB", "RK", "22:17"],
+        ["1801", "TA", "TGS", "THB", "22:17"],
+        ["1788", "RK", "THB", "SRP", "22:31"],
+        ["1803", "TA", "RK", "THB", "22:31"],
+        ["1792", "RK", "THB", "RK", "22:46"],
+        ["1794", "RK", "THB", "RK", "23:00"],
+        ["1805", "TA", "RK", "THB", "23:06"],
+        ["1796", "RK", "THB", "PRP", "23:14"],
+        ["1807", "TA", "RK", "SRP", "23:19"],
+        ["1809", "TA", "RK", "SRP", "23:32"],
+        ["1798", "RK", "THB", "RK", "23:35"],
+        ["1800", "RK", "THB", "RK", "23:46"],
+        ["1802", "RK", "THB", "PRP", "23:55"]
       ]
     },
     {
       "station_code": "JMG",
       "station_name": "JURANGMANGU",
-      "travel_to_tanah_abang_minutes": 28,
-      "schedules": [
-        {
-          "train_id": "1600",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "04:38",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1601",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "04:47",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1602",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "05:03",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1603",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "05:12",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1604",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "05:28",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1605",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "05:37",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1606",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "05:53",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1607",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "06:02",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1608",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "06:18",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1609",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "06:27",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1610",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "06:43",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1611",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "06:52",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1612",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "07:08",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1613",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "07:17",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1614",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "07:38",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1615",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "07:47",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1616",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "08:08",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1617",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "08:17",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1618",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "08:38",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1619",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "08:47",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1620",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "09:13",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1621",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "09:22",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1622",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "09:48",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1623",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "09:57",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1624",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "10:23",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1625",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "10:32",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1626",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "11:03",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1627",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "11:12",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1628",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "11:43",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1629",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "11:52",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1630",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "12:23",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1631",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "12:32",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1632",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "13:08",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1633",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "13:12",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1634",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "13:48",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1635",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "13:57",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1636",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "14:28",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1637",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "14:37",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1638",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "15:08",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1639",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "15:17",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1640",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "15:43",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1641",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "15:52",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1642",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "16:18",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1643",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "16:27",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1644",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "16:48",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1645",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "16:57",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1646",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "17:18",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1647",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "17:27",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1648",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "17:48",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1649",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "17:57",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1650",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "18:18",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1651",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "18:27",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1652",
-          "direction": "RANGKASBITUNG",
-          "destination": "TIGARAKSA",
-          "departure_time": "18:53",
-          "days": [
-            "weekday"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1653",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "19:02",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1654",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "19:23",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1655",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "19:32",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1656",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "19:58",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1657",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "20:07",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1658",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "20:33",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1659",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "20:42",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1660",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "21:13",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1661",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "21:22",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1662",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "21:58",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1663",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "22:02",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1664",
-          "direction": "RANGKASBITUNG",
-          "destination": "RANGKASBITUNG",
-          "departure_time": "22:43",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        },
-        {
-          "train_id": "1665",
-          "direction": "TANAH_ABANG",
-          "destination": "TANAH ABANG",
-          "departure_time": "22:47",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": true
-        },
-        {
-          "train_id": "1666",
-          "direction": "RANGKASBITUNG",
-          "destination": "PARUNG PANJANG",
-          "departure_time": "23:13",
-          "days": [
-            "weekday",
-            "weekend"
-          ],
-          "starts_from_serpong": false
-        }
+      "travel_to_tanah_abang_minutes": 23,
+      "trains": [
+        ["1607", "TA", "PRP", "THB", "04:14"],
+        ["1609", "TA", "SRP", "THB", "04:34"],
+        ["1611", "TA", "PRP", "THB", "04:47"],
+        ["1613", "TA", "PRP", "THB", "04:59"],
+        ["1608", "RK", "THB", "RK", "05:11"],
+        ["1615", "TA", "RK", "THB", "05:16"],
+        ["1617", "TA", "SRP", "THB", "05:26"],
+        ["1610", "RK", "THB", "RK", "05:33"],
+        ["1619", "TA", "RK", "THB", "05:35"],
+        ["1612", "RK", "THB", "RK", "05:46"],
+        ["1623", "TA", "RK", "THB", "05:55"],
+        ["1614", "RK", "THB", "TGS", "05:57"],
+        ["1616", "RK", "THB", "RK", "06:13"],
+        ["1627", "TA", "RK", "THB", "06:15"],
+        ["1618", "RK", "THB", "TGS", "06:23"],
+        ["1629", "TA", "SRP", "THB", "06:25"],
+        ["1620", "RK", "THB", "RK", "06:33"],
+        ["1631", "TA", "RK", "THB", "06:35"],
+        ["1624", "RK", "THB", "RK", "06:53"],
+        ["1635", "TA", "RK", "THB", "06:55"],
+        ["1637", "TA", "PRP", "THB", "07:05"],
+        ["1628", "RK", "THB", "RK", "07:13"],
+        ["1639", "TA", "RK", "THB", "07:15"],
+        ["1630", "RK", "THB", "TGS", "07:23"],
+        ["1632", "RK", "THB", "RK", "07:33"],
+        ["1643", "TA", "RK", "THB", "07:35"],
+        ["1645", "TA", "TGS", "THB", "07:47"],
+        ["1636", "RK", "THB", "RK", "07:53"],
+        ["1647", "TA", "RK", "THB", "08:01"],
+        ["1638", "RK", "THB", "TGS", "08:03"],
+        ["1649", "TA", "PRP", "THB", "08:12"],
+        ["1640", "RK", "THB", "RK", "08:14"],
+        ["1651", "TA", "RK", "THB", "08:22"],
+        ["1653", "TA", "TGS", "THB", "08:32"],
+        ["1644", "RK", "THB", "RK", "08:34"],
+        ["1655", "TA", "RK", "THB", "08:42"],
+        ["1646", "RK", "THB", "TGS", "08:44"],
+        ["1648", "RK", "THB", "RK", "08:58"],
+        ["1659", "TA", "RK", "THB", "09:02"],
+        ["1650", "RK", "THB", "PRP", "09:10"],
+        ["1661", "TA", "TGS", "THB", "09:12"],
+        ["1652", "RK", "THB", "RK", "09:20"],
+        ["1663", "TA", "RK", "THB", "09:22"],
+        ["1654", "RK", "THB", "TGS", "09:30"],
+        ["1665", "TA", "PRP", "THB", "09:33"],
+        ["1656", "RK", "THB", "RK", "09:40"],
+        ["1667", "TA", "RK", "THB", "09:43"],
+        ["1669", "TA", "TGS", "THB", "09:53"],
+        ["1660", "RK", "THB", "RK", "10:00"],
+        ["1671", "TA", "RK", "THB", "10:03"],
+        ["1662", "RK", "THB", "TGS", "10:10"],
+        ["1664", "RK", "THB", "RK", "10:20"],
+        ["1675", "TA", "RK", "THB", "10:25"],
+        ["1666", "RK", "THB", "PRP", "10:30"],
+        ["1677", "TA", "TGS", "THB", "10:35"],
+        ["1668", "RK", "THB", "RK", "10:40"],
+        ["1679", "TA", "RK", "THB", "10:45"],
+        ["1672", "RK", "THB", "RK", "11:00"],
+        ["1681", "TA", "RK", "THB", "11:03"],
+        ["1683", "TA", "TGS", "THB", "11:19"],
+        ["1676", "RK", "THB", "RK", "11:22"],
+        ["1685", "TA", "RK", "THB", "11:29"],
+        ["1678", "RK", "THB", "PRP", "11:32"],
+        ["1680", "RK", "THB", "RK", "11:42"],
+        ["1687", "TA", "PRP", "THB", "11:43"],
+        ["1689", "TA", "RK", "THB", "11:53"],
+        ["1682", "RK", "THB", "RK", "12:00"],
+        ["1691", "TA", "TGS", "THB", "12:03"],
+        ["1684", "RK", "THB", "PRP", "12:16"],
+        ["1693", "TA", "RK", "THB", "12:18"],
+        ["1686", "RK", "THB", "RK", "12:26"],
+        ["1695", "TA", "RK", "THB", "12:35"],
+        ["1688", "RK", "THB", "PRP", "12:40"],
+        ["1697", "TA", "PRP", "THB", "12:45"],
+        ["1690", "RK", "THB", "RK", "12:50"],
+        ["1692", "RK", "THB", "PRP", "13:00"],
+        ["1699", "TA", "RK", "THB", "13:05"],
+        ["1694", "RK", "THB", "RK", "13:15"],
+        ["1701", "TA", "PRP", "THB", "13:21"],
+        ["1703", "TA", "RK", "THB", "13:31"],
+        ["1696", "RK", "THB", "PRP", "13:32"],
+        ["1698", "RK", "THB", "RK", "13:42"],
+        ["1705", "TA", "PRP", "THB", "13:44"],
+        ["1707", "TA", "RK", "THB", "13:55"],
+        ["1709", "TA", "PRP", "THB", "14:05"],
+        ["1700", "RK", "THB", "RK", "14:06"],
+        ["1713", "TA", "RK", "THB", "14:15"],
+        ["1702", "RK", "THB", "RK", "14:19"],
+        ["1704", "RK", "THB", "PRP", "14:29"],
+        ["1715", "TA", "RK", "THB", "14:31"],
+        ["1706", "RK", "THB", "RK", "14:42"],
+        ["1717", "TA", "RK", "THB", "14:48"],
+        ["1708", "RK", "THB", "PRP", "14:52"],
+        ["1719", "TA", "PRP", "THB", "14:59"],
+        ["1710", "RK", "THB", "RK", "15:02"],
+        ["1721", "TA", "RK", "THB", "15:11"],
+        ["1712", "RK", "THB", "PRP", "15:13"],
+        ["1714", "RK", "THB", "RK", "15:23"],
+        ["1723", "TA", "RK", "THB", "15:24"],
+        ["1725", "TA", "PRP", "THB", "15:34"],
+        ["1716", "RK", "THB", "RK", "15:36"],
+        ["1727", "TA", "RK", "THB", "15:44"],
+        ["1718", "RK", "THB", "PRP", "15:46"],
+        ["1729", "TA", "SRP", "THB", "15:53"],
+        ["1720", "RK", "THB", "RK", "15:59"],
+        ["1731", "TA", "PRP", "THB", "16:02"],
+        ["1722", "RK", "THB", "PRP", "16:12"],
+        ["1733", "TA", "RK", "THB", "16:13"],
+        ["1724", "RK", "THB", "RK", "16:23"],
+        ["1735", "TA", "PRP", "THB", "16:23"],
+        ["1726", "RK", "THB", "PRP", "16:33"],
+        ["1737", "TA", "RK", "THB", "16:33"],
+        ["1728", "RK", "THB", "RK", "16:43"],
+        ["1739", "TA", "PRP", "THB", "16:45"],
+        ["1730", "RK", "THB", "TGS", "16:53"],
+        ["1741", "TA", "RK", "THB", "16:55"],
+        ["1732", "RK", "THB", "RK", "17:03"],
+        ["1743", "TA", "PRP", "THB", "17:05"],
+        ["1734", "RK", "THB", "PRP", "17:13"],
+        ["1745", "TA", "RK", "THB", "17:15"],
+        ["1736", "RK", "THB", "RK", "17:23"],
+        ["1747", "TA", "PRP", "THB", "17:25"],
+        ["1738", "RK", "THB", "TGS", "17:33"],
+        ["1749", "TA", "RK", "THB", "17:35"],
+        ["1740", "RK", "THB", "RK", "17:43"],
+        ["1751", "TA", "PRP", "THB", "17:45"],
+        ["1742", "RK", "THB", "PRP", "17:53"],
+        ["1753", "TA", "RK", "THB", "17:55"],
+        ["1744", "RK", "THB", "RK", "18:04"],
+        ["1746", "RK", "THB", "TGS", "18:13"],
+        ["1755", "TA", "RK", "THB", "18:13"],
+        ["1757", "TA", "PRP", "THB", "18:22"],
+        ["1748", "RK", "THB", "RK", "18:23"],
+        ["1750", "RK", "THB", "PRP", "18:33"],
+        ["1759", "TA", "RK", "THB", "18:33"],
+        ["1752", "RK", "THB", "RK", "18:43"],
+        ["1761", "TA", "TGS", "THB", "18:43"],
+        ["1763", "TA", "RK", "THB", "18:52"],
+        ["1754", "RK", "THB", "PRP", "18:53"],
+        ["1765", "TA", "PRP", "THB", "19:03"],
+        ["1756", "RK", "THB", "RK", "19:10"],
+        ["1767", "TA", "RK", "THB", "19:13"],
+        ["1758", "RK", "THB", "PRP", "19:20"],
+        ["1769", "TA", "TGS", "THB", "19:23"],
+        ["1760", "RK", "THB", "RK", "19:30"],
+        ["1771", "TA", "RK", "THB", "19:33"],
+        ["1762", "RK", "THB", "TGS", "19:40"],
+        ["1773", "TA", "PRP", "THB", "19:43"],
+        ["1764", "RK", "THB", "RK", "19:50"],
+        ["1775", "TA", "RK", "THB", "19:53"],
+        ["1766", "RK", "THB", "TGS", "20:00"],
+        ["1777", "TA", "TGS", "THB", "20:03"],
+        ["1768", "RK", "THB", "RK", "20:12"],
+        ["1779", "TA", "RK", "THB", "20:13"],
+        ["1770", "RK", "THB", "TGS", "20:22"],
+        ["1781", "TA", "PRP", "THB", "20:23"],
+        ["1772", "RK", "THB", "RK", "20:33"],
+        ["1783", "TA", "RK", "THB", "20:34"],
+        ["1785", "TA", "PRP", "THB", "20:44"],
+        ["1774", "RK", "THB", "RK", "20:46"],
+        ["1787", "TA", "RK", "THB", "20:55"],
+        ["1776", "RK", "THB", "PRP", "20:56"],
+        ["1778", "RK", "THB", "RK", "21:06"],
+        ["1789", "TA", "RK", "THB", "21:15"],
+        ["1780", "RK", "THB", "PRP", "21:18"],
+        ["1782", "RK", "THB", "RK", "21:33"],
+        ["1791", "TA", "RK", "THB", "21:33"],
+        ["1793", "TA", "TGS", "THB", "21:43"],
+        ["1784", "RK", "THB", "RK", "21:48"],
+        ["1795", "TA", "RK", "THB", "21:59"],
+        ["1786", "RK", "THB", "RK", "22:04"],
+        ["1788", "RK", "THB", "SRP", "22:19"],
+        ["1799", "TA", "RK", "THB", "22:19"],
+        ["1801", "TA", "TGS", "THB", "22:29"],
+        ["1792", "RK", "THB", "RK", "22:33"],
+        ["1803", "TA", "RK", "THB", "22:43"],
+        ["1794", "RK", "THB", "RK", "22:47"],
+        ["1796", "RK", "THB", "PRP", "23:01"],
+        ["1805", "TA", "RK", "THB", "23:18"],
+        ["1798", "RK", "THB", "RK", "23:22"],
+        ["1800", "RK", "THB", "RK", "23:33"],
+        ["1802", "RK", "THB", "PRP", "23:42"],
+        ["1804", "RK", "THB", "RK", "23:53"]
       ]
     }
   ]

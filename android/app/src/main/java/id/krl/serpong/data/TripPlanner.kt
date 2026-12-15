@@ -65,7 +65,8 @@ object TripPlanner {
         val serpongIdx = GreenLineRoute.indexOf("SRP")
         val nowMinutes = now.hour * 60 + now.minute
 
-        // Kereta yang berawal dari Serpong tidak melewati stasiun kerja yang berada di luar Serpong.
+        // Data lama (tanpa asal kereta): kereta yang berawal dari Serpong tidak melewati stasiun kerja
+        // yang berada di luar Serpong.
         val skipStartsFromSerpong = mode == TripMode.PULANG &&
             GreenLineRoute.indexOf(route.origin.code) > serpongIdx
 
@@ -73,7 +74,9 @@ object TripPlanner {
             .asSequence()
             .filter { it.direction == route.direction && dayKey in it.days }
             .filter { GreenLineRoute.doesTrainReachDestination(it, route.destination.code) }
-            .filter { !(skipStartsFromSerpong && it.startsFromSerpong) }
+            .filter { it.origin != null || !(skipStartsFromSerpong && it.startsFromSerpong) }
+            // Pulang: kereta harus sudah berjalan dan melewati stasiun kerja (stasiun awal pulang).
+            .filter { mode != TripMode.PULANG || GreenLineRoute.doesTrainPassStation(it, route.origin.code) }
             .mapNotNull { schedule ->
                 val homeMinutes = runCatching {
                     LocalTime.parse(schedule.departureTime, timeFormatter).let { it.hour * 60 + it.minute }

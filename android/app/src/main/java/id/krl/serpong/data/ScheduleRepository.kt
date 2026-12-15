@@ -6,6 +6,9 @@ import id.krl.serpong.data.model.SyncResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -36,29 +39,26 @@ class ScheduleRepository(
     suspend fun loadSchedules(): ScheduleDocument = withContext(Dispatchers.IO) {
         ensureSeedData()
         runCatching {
-            val raw = targetFile.readText(Charsets.UTF_8)
-            val parsed = parseAndValidate(raw)
-            // Jika file lokal masih skema lama (tanpa daftar stasiun lengkap), perbarui dari aset jika tidak lebih baru.
-            if (parsed.stations.isEmpty()) {
-                val seedRaw = appContext.assets.open(SCHEDULE_FILE_NAME)
-                    .bufferedReader(Charsets.UTF_8)
-                    .use { it.readText() }
-                val seedDoc = parseAndValidate(seedRaw)
-                if (!isRemoteNewer(parsed, seedDoc)) {
-                    writeAtomically(seedRaw.toByteArray(Charsets.UTF_8))
-                    return@runCatching seedDoc
-                }
+            val parsed = parseAndValidate(targetFile.readText(Charsets.UTF_8))
+            // Setelah aplikasi di-update, aset bawaan bisa lebih baru daripada file lokal (mis. skema
+            // atau Gapeka baru). Pakai aset bila lebih baru; data hasil sync yang lebih baru tetap dipertahankan.
+            val seedRaw = readSeedRaw()
+            val seedDoc = runCatching { parseAndValidate(seedRaw) }.getOrNull()
+            if (seedDoc != null && isRemoteNewer(seedDoc, parsed)) {
+                writeAtomically(seedRaw.toByteArray(Charsets.UTF_8))
+                return@runCatching seedDoc
             }
             parsed
         }.getOrElse {
             // Fallback ke aset bawaan jika file lokal korup.
-            val seedRaw = appContext.assets.open(SCHEDULE_FILE_NAME)
-                .bufferedReader(Charsets.UTF_8)
-                .use { it.readText() }
+            val seedRaw = readSeedRaw()
             writeAtomically(seedRaw.toByteArray(Charsets.UTF_8))
             parseAndValidate(seedRaw)
         }
     }
+
+    private fun readSeedRaw(): String =
+        appContext.assets.open(SCHEDULE_FILE_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
 
     suspend fun syncFromRemote(remoteUrl: String): SyncResult = withContext(Dispatchers.IO) {
         val trimmedUrl = remoteUrl.trim()
@@ -141,7 +141,7 @@ class ScheduleRepository(
 
     companion object {
         const val SCHEDULE_FILE_NAME = "jadwal_serpong.json"
-        private const val SUPPORTED_SCHEMA_VERSION = 1
+        private val SUPPORTED_SCHEMA_VERSIONS = setOf(1, 2)
         private const val STATION_CODE_SERPONG = "SRP"
 
         private val json = Json {
@@ -163,9 +163,15 @@ class ScheduleRepository(
         }
 
         fun parseAndValidate(rawJson: String): ScheduleDocument {
-            val doc = json.decodeFromString(ScheduleDocument.serializer(), rawJson)
-            require(doc.schemaVersion == SUPPORTED_SCHEMA_VERSION) {
-                "schema_version harus $SUPPORTED_SCHEMA_VERSION"
+            val root = json.parseToJsonElement(rawJson).jsonObject
+            val version = root["schema_version"]?.jsonPrimitive?.intOrNull
+            require(version in SUPPORTED_SCHEMA_VERSIONS) {
+                "schema_version harus salah satu dari $SUPPORTED_SCHEMA_VERSIONS"
+            }
+            val doc = if (version == 2) {
+                ScheduleV2Parser.parse(root)
+            } else {
+                json.decodeFromJsonElement(ScheduleDocument.serializer(), root)
             }
             require(doc.stationCode == STATION_CODE_SERPONG) {
                 "station_code harus $STATION_CODE_SERPONG"

@@ -30,7 +30,11 @@ data class TrainSchedule(
     val departureTime: String,
     val days: List<String>,
     @SerialName("starts_from_serpong")
-    val startsFromSerpong: Boolean = false
+    val startsFromSerpong: Boolean = false,
+    /** Kode stasiun asal kereta pada lintas Green Line (format v2); null pada data lama. */
+    val origin: String? = null,
+    /** Kode stasiun terakhir kereta pada lintas Green Line (format v2); null pada data lama. */
+    val terminus: String? = null
 )
 
 @Serializable
@@ -55,7 +59,11 @@ data class ScheduleDocument(
     @SerialName("last_updated")
     val lastUpdated: String,
     val schedules: List<TrainSchedule>,
-    val stations: List<StationScheduleGroup> = emptyList()
+    val stations: List<StationScheduleGroup> = emptyList(),
+    /** Tanggal mulai berlaku jadwal (Gapeka), format ISO; opsional. */
+    @SerialName("valid_from")
+    val validFrom: String? = null,
+    val source: String? = null
 ) {
     fun availableStations(): List<StationScheduleGroup> {
         if (stations.isNotEmpty()) return stations
