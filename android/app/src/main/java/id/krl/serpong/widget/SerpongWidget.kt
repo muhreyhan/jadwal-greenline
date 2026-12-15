@@ -1,6 +1,8 @@
 package id.krl.serpong.widget
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -12,15 +14,12 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.Action
-import androidx.glance.action.ActionParameters
-import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionSendBroadcast
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.itemsIndexed
@@ -50,17 +49,75 @@ import id.krl.serpong.data.SettingsStore
 import id.krl.serpong.data.model.Direction
 import id.krl.serpong.data.model.ScheduleItemState
 import id.krl.serpong.data.model.StationScheduleGroup
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-class SerpongWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = SerpongWidget()
-}
+private const val ACTION_SET_STATION = "id.krl.serpong.widget.ACTION_SET_STATION"
+private const val ACTION_SET_DIRECTION = "id.krl.serpong.widget.ACTION_SET_DIRECTION"
+private const val ACTION_REFRESH = "id.krl.serpong.widget.ACTION_REFRESH"
+private const val EXTRA_STATION_CODE = "extra_station_code"
+private const val EXTRA_DIRECTION = "extra_direction"
 
 private val KEY_STATION_CODE = stringPreferencesKey("widget_station_code")
 private val KEY_DIRECTION = stringPreferencesKey("widget_direction")
 private val KEY_REFRESH_TICK = longPreferencesKey("widget_refresh_tick")
+
+class SerpongWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = SerpongWidget()
+
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            ACTION_SET_STATION, ACTION_SET_DIRECTION, ACTION_REFRESH -> {
+                val pendingResult = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        handleWidgetAction(context.applicationContext, intent)
+                    } finally {
+                        pendingResult.finish()
+                    }
+                }
+            }
+            else -> super.onReceive(context, intent)
+        }
+    }
+
+    private suspend fun handleWidgetAction(context: Context, intent: Intent) {
+        val settings = SettingsStore(context)
+        var newStation: String? = null
+        var newDirection: Direction? = null
+
+        when (intent.action) {
+            ACTION_SET_STATION -> {
+                val code = intent.getStringExtra(EXTRA_STATION_CODE)
+                    ?: intent.data?.lastPathSegment
+                if (!code.isNullOrBlank()) {
+                    settings.widgetStationCode = code
+                    settings.selectedStationCode = code
+                    newStation = code
+                }
+            }
+            ACTION_SET_DIRECTION -> {
+                val raw = intent.getStringExtra(EXTRA_DIRECTION)
+                    ?: intent.data?.lastPathSegment
+                val dir = raw?.let { runCatching { Direction.valueOf(it) }.getOrNull() }
+                if (dir != null) {
+                    settings.widgetDirection = dir
+                    newDirection = dir
+                }
+            }
+        }
+
+        SerpongWidget.syncAll(
+            context = context,
+            stationCode = newStation,
+            direction = newDirection
+        )
+    }
+}
 
 class SerpongWidget : GlanceAppWidget() {
 
@@ -81,7 +138,6 @@ class SerpongWidget : GlanceAppWidget() {
             val direction = runCatching { Direction.valueOf(directionName) }
                 .getOrDefault(fallbackDirection)
 
-            // Read tick so refresh action forces recomputation
             @Suppress("UNUSED_VARIABLE")
             val tick = prefs[KEY_REFRESH_TICK] ?: 0L
 
@@ -98,6 +154,7 @@ class SerpongWidget : GlanceAppWidget() {
 
             GlanceTheme {
                 WidgetContent(
+                    context = context,
                     stations = stations,
                     activeStation = activeStation,
                     direction = direction,
@@ -110,13 +167,20 @@ class SerpongWidget : GlanceAppWidget() {
     }
 
     companion object {
-        suspend fun syncAll(context: Context, stationCode: String? = null) {
+        suspend fun syncAll(
+            context: Context,
+            stationCode: String? = null,
+            direction: Direction? = null
+        ) {
             val manager = GlanceAppWidgetManager(context)
             val ids = manager.getGlanceIds(SerpongWidget::class.java)
             ids.forEach { glanceId ->
                 updateAppWidgetState(context, glanceId) { prefs ->
                     if (stationCode != null) {
                         prefs[KEY_STATION_CODE] = stationCode
+                    }
+                    if (direction != null) {
+                        prefs[KEY_DIRECTION] = direction.name
                     }
                     prefs[KEY_REFRESH_TICK] = System.currentTimeMillis()
                 }
@@ -126,59 +190,35 @@ class SerpongWidget : GlanceAppWidget() {
     }
 }
 
-private val DirectionParamKey = ActionParameters.Key<String>("direction")
-private val StationParamKey = ActionParameters.Key<String>("station_code")
-
-class SetDirectionAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters
-    ) {
-        val raw = parameters[DirectionParamKey] ?: return
-        val newDirection = runCatching { Direction.valueOf(raw) }.getOrNull() ?: return
-        SettingsStore(context).widgetDirection = newDirection
-        updateAppWidgetState(context, glanceId) { prefs ->
-            prefs[KEY_DIRECTION] = newDirection.name
-            prefs[KEY_REFRESH_TICK] = System.currentTimeMillis()
-        }
-        SerpongWidget().update(context, glanceId)
+private fun stationAction(context: Context, stationCode: String): Action {
+    val intent = Intent(context, SerpongWidgetReceiver::class.java).apply {
+        action = ACTION_SET_STATION
+        data = Uri.parse("krl://widget/station/$stationCode")
+        putExtra(EXTRA_STATION_CODE, stationCode)
     }
+    return actionSendBroadcast(intent)
 }
 
-class SetStationAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters
-    ) {
-        val code = parameters[StationParamKey] ?: return
-        val settings = SettingsStore(context)
-        settings.widgetStationCode = code
-        settings.selectedStationCode = code
-        updateAppWidgetState(context, glanceId) { prefs ->
-            prefs[KEY_STATION_CODE] = code
-            prefs[KEY_REFRESH_TICK] = System.currentTimeMillis()
-        }
-        SerpongWidget().update(context, glanceId)
+private fun directionAction(context: Context, direction: Direction): Action {
+    val intent = Intent(context, SerpongWidgetReceiver::class.java).apply {
+        action = ACTION_SET_DIRECTION
+        data = Uri.parse("krl://widget/direction/${direction.name}")
+        putExtra(EXTRA_DIRECTION, direction.name)
     }
+    return actionSendBroadcast(intent)
 }
 
-class RefreshWidgetAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters
-    ) {
-        updateAppWidgetState(context, glanceId) { prefs ->
-            prefs[KEY_REFRESH_TICK] = System.currentTimeMillis()
-        }
-        SerpongWidget().update(context, glanceId)
+private fun refreshAction(context: Context): Action {
+    val intent = Intent(context, SerpongWidgetReceiver::class.java).apply {
+        action = ACTION_REFRESH
+        data = Uri.parse("krl://widget/refresh")
     }
+    return actionSendBroadcast(intent)
 }
 
 @Composable
 private fun WidgetContent(
+    context: Context,
     stations: List<StationScheduleGroup>,
     activeStation: StationScheduleGroup,
     direction: Direction,
@@ -247,7 +287,7 @@ private fun WidgetContent(
                     .background(surfaceColor)
                     .cornerRadius(10.dp)
                     .padding(horizontal = 10.dp, vertical = 6.dp)
-                    .clickable(actionRunCallback<RefreshWidgetAction>()),
+                    .clickable(refreshAction(context)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -281,9 +321,7 @@ private fun WidgetContent(
                         inactiveColor = inactiveChipColor,
                         textOnActive = textOnAccent,
                         textInactive = textSecondary,
-                        onClick = actionRunCallback<SetStationAction>(
-                            actionParametersOf(StationParamKey to station.stationCode)
-                        ),
+                        onClick = stationAction(context, station.stationCode),
                         modifier = GlanceModifier.defaultWeight()
                     )
                     if (idx < stations.lastIndex) {
@@ -310,9 +348,7 @@ private fun WidgetContent(
                 inactiveColor = inactiveChipColor,
                 textOnActive = textOnAccent,
                 textInactive = textSecondary,
-                onClick = actionRunCallback<SetDirectionAction>(
-                    actionParametersOf(DirectionParamKey to Direction.TANAH_ABANG.name)
-                ),
+                onClick = directionAction(context, Direction.TANAH_ABANG),
                 modifier = GlanceModifier.defaultWeight()
             )
             Spacer(modifier = GlanceModifier.width(4.dp))
@@ -323,9 +359,7 @@ private fun WidgetContent(
                 inactiveColor = inactiveChipColor,
                 textOnActive = textOnAccent,
                 textInactive = textSecondary,
-                onClick = actionRunCallback<SetDirectionAction>(
-                    actionParametersOf(DirectionParamKey to Direction.RANGKASBITUNG.name)
-                ),
+                onClick = directionAction(context, Direction.RANGKASBITUNG),
                 modifier = GlanceModifier.defaultWeight()
             )
         }
