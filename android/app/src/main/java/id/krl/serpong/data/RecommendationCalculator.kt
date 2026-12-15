@@ -69,6 +69,7 @@ object RecommendationCalculator {
     fun recommendMorningDepartures(
         document: ScheduleDocument,
         stationCode: String = "SRP",
+        destinationCode: String = "THB",
         targetArrival: LocalTime = LocalTime.of(7, 0),
         now: LocalTime = LocalTime.now(wibZone),
         date: LocalDate = LocalDate.now(wibZone),
@@ -76,14 +77,22 @@ object RecommendationCalculator {
     ): List<DepartureRecommendation> {
         val dayKey = ScheduleCalculator.currentDayKey(date)
         val stationGroup = document.stationGroup(stationCode)
-        val travelMinutes = travelMinutesOverride ?: stationGroup.travelToTanahAbangMinutes
+        val route = GreenLineRoute.resolveRoute(stationGroup.stationCode, destinationCode)
+        val targetDirection = route?.direction ?: Direction.TANAH_ABANG
+        val travelMinutes = travelMinutesOverride
+            ?: route?.estimatedMinutes
+            ?: stationGroup.travelToTanahAbangMinutes
         val nowTruncated = now.withSecond(0).withNano(0)
         val earliestDeparture = targetArrival.minusMinutes(travelMinutes + 60)
         val latestDeparture = targetArrival.minusMinutes(travelMinutes - 25)
 
         val candidates = stationGroup.schedules
             .asSequence()
-            .filter { it.direction == Direction.TANAH_ABANG && dayKey in it.days }
+            .filter {
+                it.direction == targetDirection &&
+                    dayKey in it.days &&
+                    GreenLineRoute.doesTrainReachDestination(it, destinationCode)
+            }
             .mapNotNull { schedule ->
                 runCatching {
                     LocalTime.parse(schedule.departureTime, timeFormatter) to schedule

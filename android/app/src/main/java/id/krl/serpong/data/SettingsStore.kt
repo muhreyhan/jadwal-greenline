@@ -31,6 +31,10 @@ class SettingsStore(context: Context) {
         get() = prefs.getString(KEY_SELECTED_STATION, DEFAULT_STATION) ?: DEFAULT_STATION
         set(value) = prefs.edit().putString(KEY_SELECTED_STATION, value.uppercase()).apply()
 
+    var selectedDestinationCode: String
+        get() = prefs.getString(KEY_SELECTED_DESTINATION, DEFAULT_DESTINATION) ?: DEFAULT_DESTINATION
+        set(value) = prefs.edit().putString(KEY_SELECTED_DESTINATION, value.uppercase()).apply()
+
     var widgetStationCode: String
         get() = prefs.getString(KEY_WIDGET_STATION, selectedStationCode) ?: selectedStationCode
         set(value) = prefs.edit().putString(KEY_WIDGET_STATION, value.uppercase()).apply()
@@ -67,9 +71,11 @@ class SettingsStore(context: Context) {
     companion object {
         private const val PREFS_NAME = "krl_serpong_settings"
         private const val DEFAULT_STATION = "SRP"
+        private const val DEFAULT_DESTINATION = "THB"
         private const val KEY_AUTO_SYNC = "auto_sync_enabled"
         private const val KEY_REMOTE_URL = "remote_json_url"
         private const val KEY_SELECTED_STATION = "selected_station_code"
+        private const val KEY_SELECTED_DESTINATION = "selected_destination_code"
         private const val KEY_WIDGET_STATION = "widget_station_code"
         private const val KEY_WIDGET_DIRECTION = "widget_direction"
         private const val KEY_TARGET_ARRIVAL_MINUTES = "target_arrival_minutes"

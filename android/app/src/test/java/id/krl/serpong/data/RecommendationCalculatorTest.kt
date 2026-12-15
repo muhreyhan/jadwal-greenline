@@ -94,4 +94,60 @@ class RecommendationCalculatorTest {
         assertEquals(LocalTime.of(6, 55), optimal.estimatedArrival)
         assertTrue(recs.first { it.schedule.trainId == "1607" }.schedule.startsFromSerpong)
     }
+
+    private val towardRkDoc = sampleDoc.copy(
+        schedules = listOf(
+            TrainSchedule("1600", Direction.RANGKASBITUNG, "PARUNG PANJANG", "06:00", listOf("weekday", "weekend")),
+            TrainSchedule("1604", Direction.RANGKASBITUNG, "TIGARAKSA", "06:20", listOf("weekday", "weekend")),
+            TrainSchedule("1606", Direction.RANGKASBITUNG, "RANGKASBITUNG", "06:35", listOf("weekday", "weekend")),
+            TrainSchedule("1609", Direction.TANAH_ABANG, "TANAH ABANG", "06:15", listOf("weekday", "weekend"))
+        )
+    )
+    private val monday = LocalDate.of(2026, 12, 14)
+
+    @Test
+    fun `destination Parung Panjang uses outbound direction and 16 minute travel time`() {
+        val recs = RecommendationCalculator.recommendMorningDepartures(
+            document = towardRkDoc,
+            destinationCode = "PRP",
+            targetArrival = LocalTime.of(7, 0),
+            now = LocalTime.of(5, 0),
+            date = monday
+        )
+
+        assertTrue(recs.none { it.schedule.direction == Direction.TANAH_ABANG })
+        // 06:35 + 16 = 06:51 -> tiba paling dekat sebelum 07:00
+        val optimal = recs.first { it.tier == RecommendationTier.OPTIMAL }
+        assertEquals("06:35", optimal.schedule.departureTime)
+        assertEquals(LocalTime.of(6, 51), optimal.estimatedArrival)
+    }
+
+    @Test
+    fun `destination Tigaraksa excludes trains terminating at Parung Panjang`() {
+        val recs = RecommendationCalculator.recommendMorningDepartures(
+            document = towardRkDoc,
+            destinationCode = "TGS",
+            targetArrival = LocalTime.of(7, 30),
+            now = LocalTime.of(5, 0),
+            date = monday
+        )
+
+        assertTrue(recs.none { it.schedule.trainId == "1600" })
+        assertTrue(recs.any { it.schedule.trainId == "1604" })
+        assertTrue(recs.any { it.schedule.trainId == "1606" })
+    }
+
+    @Test
+    fun `route plan lists every passed station in travel order`() {
+        val toTanahAbang = GreenLineRoute.resolveRoute("SRP", "JMG")!!
+        assertEquals(Direction.TANAH_ABANG, toTanahAbang.direction)
+        assertEquals(listOf("SRP", "RWB", "SDM", "JMG"), toTanahAbang.stationsPassed.map { it.code })
+        assertEquals(12L, toTanahAbang.estimatedMinutes)
+
+        val outbound = GreenLineRoute.resolveRoute("SRP", "PRP")!!
+        assertEquals(Direction.RANGKASBITUNG, outbound.direction)
+        assertEquals(listOf("SRP", "CSK", "CCY", "PRP"), outbound.stationsPassed.map { it.code })
+
+        assertEquals(null, GreenLineRoute.resolveRoute("SRP", "SRP"))
+    }
 }

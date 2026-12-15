@@ -5,8 +5,10 @@ import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import id.krl.serpong.data.DepartureRecommendation
+import id.krl.serpong.data.GreenLineRoute
 import id.krl.serpong.data.RecommendationCalculator
 import id.krl.serpong.data.ReturnWindow
+import id.krl.serpong.data.RoutePlan
 import id.krl.serpong.data.ScheduleCalculator
 import id.krl.serpong.data.ScheduleRepository
 import id.krl.serpong.data.SettingsStore
@@ -42,6 +44,8 @@ data class MainUiState(
     val stations: List<StationScheduleGroup> = emptyList(),
     val selectedStationCode: String = "SRP",
     val selectedStationName: String = "SERPONG",
+    val selectedDestinationCode: String = "THB",
+    val activeRoutePlan: RoutePlan? = null,
     val travelToTanahAbangMinutes: Long = 40L,
     val schedules: List<ScheduleItemState> = emptyList(),
     val nextTrainIndex: Int = -1,
@@ -66,6 +70,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(
         MainUiState(
             selectedStationCode = settings.selectedStationCode,
+            selectedDestinationCode = settings.selectedDestinationCode,
             targetArrivalTime = settings.targetArrivalTime,
             selectedReturnWindow = settings.returnWindow,
             autoSyncEnabled = settings.autoSyncEnabled,
@@ -96,11 +101,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun selectStation(stationCode: String) {
         settings.selectedStationCode = stationCode
         settings.widgetStationCode = stationCode
-        _uiState.update { it.copy(selectedStationCode = stationCode) }
+        var destCode = _uiState.value.selectedDestinationCode
+        if (destCode.equals(stationCode, ignoreCase = true)) {
+            destCode = "THB"
+            settings.selectedDestinationCode = destCode
+        }
+        _uiState.update {
+            it.copy(
+                selectedStationCode = stationCode,
+                selectedDestinationCode = destCode
+            )
+        }
         recomputeSchedules()
         viewModelScope.launch {
             SerpongWidget.syncAll(getApplication(), stationCode = stationCode)
         }
+    }
+
+    fun selectDestination(destinationCode: String) {
+        if (destinationCode.equals(_uiState.value.selectedStationCode, ignoreCase = true)) return
+        settings.selectedDestinationCode = destinationCode
+        _uiState.update { it.copy(selectedDestinationCode = destinationCode) }
+        recomputeSchedules()
     }
 
     fun selectTargetArrival(time: LocalTime) {
@@ -173,6 +195,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val doc = cachedDocument ?: return
         val stationCode = _uiState.value.selectedStationCode
         val stationGroup = doc.stationGroup(stationCode)
+        val destinationCode = _uiState.value.selectedDestinationCode
+        val routePlan = GreenLineRoute.resolveRoute(stationGroup.stationCode, destinationCode)
         val direction = _uiState.value.selectedDirection
         val targetArrival = _uiState.value.targetArrivalTime
         val items = ScheduleCalculator.computeDaySchedules(
@@ -184,6 +208,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val recommendations = RecommendationCalculator.recommendMorningDepartures(
             document = doc,
             stationCode = stationGroup.stationCode,
+            destinationCode = destinationCode,
             targetArrival = targetArrival
         )
         val nowWib = LocalTime.now(ZoneId.of("Asia/Jakarta"))
@@ -193,7 +218,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 stations = doc.availableStations(),
                 selectedStationCode = stationGroup.stationCode,
                 selectedStationName = stationGroup.stationName,
-                travelToTanahAbangMinutes = stationGroup.travelToTanahAbangMinutes,
+                selectedDestinationCode = destinationCode,
+                activeRoutePlan = routePlan,
+                travelToTanahAbangMinutes = routePlan?.estimatedMinutes
+                    ?: stationGroup.travelToTanahAbangMinutes,
                 schedules = items,
                 nextTrainIndex = nextIndex,
                 nextTrain = items.getOrNull(nextIndex),
