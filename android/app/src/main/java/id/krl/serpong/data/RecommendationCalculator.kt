@@ -20,12 +20,15 @@ data class DepartureRecommendation(
     val estimatedArrival: LocalTime,
     val bufferMinutes: Long,
     val tier: RecommendationTier,
-    val isPassedToday: Boolean
+    val isPassedToday: Boolean,
+    /** Jam naik di stasiun awal (berangkat: stasiun rumah; pulang: stasiun kerja). */
+    val boardingTime: LocalTime
 )
 
 enum class ReturnWindow(
     val label: String,
     val rangeLabel: String,
+    val startTime: LocalTime,
     val sampleDeparture: LocalTime,
     val crowdLabel: String,
     val tip: String
@@ -33,6 +36,7 @@ enum class ReturnWindow(
     EARLY_AFTERNOON(
         label = "Sore Awal",
         rangeLabel = "16:00 – 17:30",
+        startTime = LocalTime.of(16, 0),
         sampleDeparture = LocalTime.of(16, 30),
         crowdLabel = "Cukup Nyaman",
         tip = "Berangkat sebelum puncak jam pulang kantor, peluang dapat duduk lebih besar."
@@ -40,6 +44,7 @@ enum class ReturnWindow(
     PEAK_EVENING(
         label = "Sore Padat",
         rangeLabel = "17:30 – 19:00",
+        startTime = LocalTime.of(17, 30),
         sampleDeparture = LocalTime.of(18, 0),
         crowdLabel = "Padat",
         tip = "Jam sibuk komuter Green Line; kereta datang tiap ±15–20 menit dari Tanah Abang."
@@ -47,6 +52,7 @@ enum class ReturnWindow(
     RELAXED_NIGHT(
         label = "Malam Santai",
         rangeLabel = "19:00 – 21:00",
+        startTime = LocalTime.of(19, 0),
         sampleDeparture = LocalTime.of(19, 30),
         crowdLabel = "Lebih Lega",
         tip = "Lebih fleksibel dan nyaman untuk pulang tanpa berdesakan."
@@ -54,6 +60,7 @@ enum class ReturnWindow(
     LATE_NIGHT(
         label = "Malam Akhir",
         rangeLabel = "21:00 – 22:30",
+        startTime = LocalTime.of(21, 0),
         sampleDeparture = LocalTime.of(21, 15),
         crowdLabel = "Lega",
         tip = "Perhatikan jadwal kereta terakhir dari Tanah Abang agar tidak tertinggal."
@@ -122,9 +129,42 @@ object RecommendationCalculator {
                 estimatedArrival = estArrival,
                 bufferMinutes = bufferMinutes,
                 tier = tier,
-                isPassedToday = dep.isBefore(nowTruncated)
+                isPassedToday = dep.isBefore(nowTruncated),
+                boardingTime = dep
             )
         }
+    }
+
+    /**
+     * Rekomendasi pulang: kereta dari stasiun kerja ([workCode]) menuju stasiun rumah ([homeCode])
+     * mulai [earliestDeparture]. Kereta pertama setelah jam tersebut menjadi Rekomendasi Utama.
+     * [DepartureRecommendation.bufferMinutes] = lama menunggu dari [earliestDeparture].
+     */
+    fun recommendReturnDepartures(
+        document: ScheduleDocument,
+        homeCode: String = "SRP",
+        workCode: String = "THB",
+        earliestDeparture: LocalTime,
+        now: LocalTime = LocalTime.now(wibZone),
+        date: LocalDate = LocalDate.now(wibZone),
+        maxResults: Int = 4
+    ): List<DepartureRecommendation> {
+        val plan = TripPlanner.plan(document, TripMode.PULANG, homeCode, workCode, now, date)
+            ?: return emptyList()
+        val nowTruncated = now.withSecond(0).withNano(0)
+        return plan.trips
+            .filter { !it.boardingTime.isBefore(earliestDeparture) }
+            .take(maxResults)
+            .mapIndexed { index, trip ->
+                DepartureRecommendation(
+                    schedule = trip.schedule,
+                    estimatedArrival = trip.arrivalTime,
+                    bufferMinutes = Duration.between(earliestDeparture, trip.boardingTime).toMinutes(),
+                    tier = if (index == 0) RecommendationTier.OPTIMAL else RecommendationTier.BACKUP,
+                    isPassedToday = trip.boardingTime.isBefore(nowTruncated),
+                    boardingTime = trip.boardingTime
+                )
+            }
     }
 
     fun formatTime(time: LocalTime): String = time.format(timeFormatter)

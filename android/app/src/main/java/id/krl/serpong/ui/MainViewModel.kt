@@ -5,16 +5,16 @@ import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import id.krl.serpong.data.DepartureRecommendation
-import id.krl.serpong.data.GreenLineRoute
 import id.krl.serpong.data.RecommendationCalculator
 import id.krl.serpong.data.ReturnWindow
 import id.krl.serpong.data.RoutePlan
 import id.krl.serpong.data.ScheduleCalculator
 import id.krl.serpong.data.ScheduleRepository
+import id.krl.serpong.data.TripItem
+import id.krl.serpong.data.TripMode
+import id.krl.serpong.data.TripPlanner
 import id.krl.serpong.data.SettingsStore
-import id.krl.serpong.data.model.Direction
 import id.krl.serpong.data.model.ScheduleDocument
-import id.krl.serpong.data.model.ScheduleItemState
 import id.krl.serpong.data.model.StationScheduleGroup
 import id.krl.serpong.data.model.SyncResult
 import id.krl.serpong.widget.SerpongWidget
@@ -32,27 +32,23 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-enum class MainTab(val label: String) {
-    TANAH_ABANG("Tanah Abang"),
-    RANGKASBITUNG("Rangkasbitung"),
-    REKOMENDASI("Rekomendasi")
-}
-
 data class MainUiState(
-    val selectedTab: MainTab = MainTab.TANAH_ABANG,
-    val selectedDirection: Direction = Direction.TANAH_ABANG,
+    val mode: TripMode = TripMode.BERANGKAT,
+    /** Pilihan stasiun rumah (Serpong, Jurangmangu). */
     val stations: List<StationScheduleGroup> = emptyList(),
+    /** Stasiun rumah: stasiun awal saat berangkat, stasiun tujuan saat pulang. */
     val selectedStationCode: String = "SRP",
     val selectedStationName: String = "SERPONG",
+    /** Stasiun kerja: stasiun tujuan saat berangkat, stasiun awal saat pulang. */
     val selectedDestinationCode: String = "THB",
-    val activeRoutePlan: RoutePlan? = null,
-    val travelToTanahAbangMinutes: Long = 40L,
-    val schedules: List<ScheduleItemState> = emptyList(),
-    val nextTrainIndex: Int = -1,
-    val nextTrain: ScheduleItemState? = null,
+    /** Rute dalam urutan perjalanan sesuai [mode]. */
+    val routePlan: RoutePlan? = null,
+    val trips: List<TripItem> = emptyList(),
+    val nextTrip: TripItem? = null,
     val targetArrivalTime: LocalTime = LocalTime.of(7, 0),
-    val morningRecommendations: List<DepartureRecommendation> = emptyList(),
     val selectedReturnWindow: ReturnWindow = ReturnWindow.PEAK_EVENING,
+    val recommendations: List<DepartureRecommendation> = emptyList(),
+    val showPassedTrips: Boolean = false,
     val currentTimeText: String = "",
     val lastUpdatedText: String = "-",
     val isWeekend: Boolean = false,
@@ -62,6 +58,10 @@ data class MainUiState(
     val remoteUrl: String = ""
 )
 
+/** Pagi (sebelum 12:00 WIB) -> Berangkat, selebihnya -> Pulang. */
+private fun defaultMode(): TripMode =
+    if (LocalTime.now(ZoneId.of("Asia/Jakarta")).hour < 12) TripMode.BERANGKAT else TripMode.PULANG
+
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = ScheduleRepository(application)
@@ -70,6 +70,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(
         MainUiState(
+            mode = defaultMode(),
             selectedStationCode = settings.selectedStationCode,
             selectedDestinationCode = settings.selectedDestinationCode,
             targetArrivalTime = settings.targetArrivalTime,
@@ -90,14 +91,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         startMinuteTicker()
     }
 
-    fun selectTab(tab: MainTab) {
-        val direction = when (tab) {
-            MainTab.TANAH_ABANG -> Direction.TANAH_ABANG
-            MainTab.RANGKASBITUNG -> Direction.RANGKASBITUNG
-            MainTab.REKOMENDASI -> _uiState.value.selectedDirection
-        }
-        _uiState.update { it.copy(selectedTab = tab, selectedDirection = direction) }
+    fun selectMode(mode: TripMode) {
+        if (_uiState.value.mode == mode) return
+        _uiState.update { it.copy(mode = mode) }
         recomputeSchedules()
+    }
+
+    fun toggleShowPassed() {
+        _uiState.update { it.copy(showPassedTrips = !it.showPassedTrips) }
     }
 
     fun selectStation(stationCode: String) {
@@ -136,6 +137,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun selectReturnWindow(window: ReturnWindow) {
         settings.returnWindow = window
         _uiState.update { it.copy(selectedReturnWindow = window) }
+        recomputeSchedules()
     }
 
     fun refreshNow() {
@@ -201,39 +203,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun recomputeSchedules() {
         val doc = cachedDocument ?: return
-        val stationCode = _uiState.value.selectedStationCode
-        val stationGroup = doc.stationGroup(stationCode)
-        val destinationCode = _uiState.value.selectedDestinationCode
-        val routePlan = GreenLineRoute.resolveRoute(stationGroup.stationCode, destinationCode)
-        val direction = _uiState.value.selectedDirection
-        val targetArrival = _uiState.value.targetArrivalTime
-        val items = ScheduleCalculator.computeDaySchedules(
-            document = doc,
-            direction = direction,
-            stationCode = stationGroup.stationCode
-        )
-        val nextIndex = items.indexOfFirst { it.isNext }
-        val recommendations = RecommendationCalculator.recommendMorningDepartures(
-            document = doc,
-            stationCode = stationGroup.stationCode,
-            destinationCode = destinationCode,
-            targetArrival = targetArrival
-        )
+        val current = _uiState.value
+        val stationGroup = doc.stationGroup(current.selectedStationCode)
+        val homeCode = stationGroup.stationCode
+        val workCode = current.selectedDestinationCode
+        val plan = TripPlanner.plan(doc, current.mode, homeCode, workCode)
+        val recommendations = when (current.mode) {
+            TripMode.BERANGKAT -> RecommendationCalculator.recommendMorningDepartures(
+                document = doc,
+                stationCode = homeCode,
+                destinationCode = workCode,
+                targetArrival = current.targetArrivalTime
+            )
+            TripMode.PULANG -> RecommendationCalculator.recommendReturnDepartures(
+                document = doc,
+                homeCode = homeCode,
+                workCode = workCode,
+                earliestDeparture = current.selectedReturnWindow.startTime
+            )
+        }
+        val trips = plan?.trips.orEmpty()
         val nowWib = LocalTime.now(ZoneId.of("Asia/Jakarta"))
             .format(DateTimeFormatter.ofPattern("HH:mm"))
         _uiState.update {
             it.copy(
                 stations = doc.availableStations(),
-                selectedStationCode = stationGroup.stationCode,
+                selectedStationCode = homeCode,
                 selectedStationName = stationGroup.stationName,
-                selectedDestinationCode = destinationCode,
-                activeRoutePlan = routePlan,
-                travelToTanahAbangMinutes = routePlan?.estimatedMinutes
-                    ?: stationGroup.travelToTanahAbangMinutes,
-                schedules = items,
-                nextTrainIndex = nextIndex,
-                nextTrain = items.getOrNull(nextIndex),
-                morningRecommendations = recommendations,
+                routePlan = plan?.route,
+                trips = trips,
+                nextTrip = trips.firstOrNull { trip -> trip.isNext },
+                recommendations = recommendations,
                 currentTimeText = "$nowWib WIB",
                 lastUpdatedText = ScheduleCalculator.formatLastUpdated(doc.lastUpdated),
                 isWeekend = ScheduleCalculator.isWeekend()

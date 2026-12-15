@@ -47,21 +47,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -109,36 +114,24 @@ import id.krl.serpong.data.RecommendationCalculator
 import id.krl.serpong.data.RecommendationTier
 import id.krl.serpong.data.ReturnWindow
 import id.krl.serpong.data.RoutePlan
-import id.krl.serpong.data.model.Direction
-import id.krl.serpong.data.model.ScheduleItemState
+import id.krl.serpong.data.TripItem
+import id.krl.serpong.data.TripMode
 import id.krl.serpong.data.model.StationScheduleGroup
 import id.krl.serpong.ui.theme.GlassBackdrop
 import id.krl.serpong.ui.theme.KrlColors
 import id.krl.serpong.ui.theme.LocalGlass
 import id.krl.serpong.ui.theme.glassBorder
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.LocalTime
 
 @Composable
 fun MainScreen(viewModel: MainViewModel) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     var showUrlDialog by remember { mutableStateOf(false) }
     var showDestinationDialog by remember { mutableStateOf(false) }
-
-    val destinationName = state.activeRoutePlan?.destination?.name
-        ?: GreenLineRoute.findStation(state.selectedDestinationCode)?.name
-        ?: "Tanah Abang"
-
-    val showScrollToNext by remember(state.nextTrainIndex, state.selectedTab) {
-        derivedStateOf {
-            state.selectedTab != MainTab.REKOMENDASI &&
-                state.nextTrainIndex >= 0 &&
-                listState.firstVisibleItemIndex > state.nextTrainIndex + 1
-        }
-    }
+    val glass = LocalGlass.current
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { message ->
@@ -146,154 +139,72 @@ fun MainScreen(viewModel: MainViewModel) {
         }
     }
 
-    LaunchedEffect(state.selectedTab, state.nextTrainIndex, state.schedules.size) {
-        if (state.selectedTab != MainTab.REKOMENDASI && state.nextTrainIndex >= 0) {
-            listState.animateScrollToItem(index = state.nextTrainIndex)
-        }
-    }
+    val isDeparture = state.mode == TripMode.BERANGKAT
+    val homeName = state.selectedStationName.toTitleCase()
+    val workName = GreenLineRoute.findStation(state.selectedDestinationCode)?.name ?: "Tanah Abang"
+    // Berangkat: rumah -> kerja. Pulang: kerja -> rumah.
+    val originName = if (isDeparture) homeName else workName
+    val destinationName = if (isDeparture) workName else homeName
 
-    val glass = LocalGlass.current
     Box(modifier = Modifier.fillMaxSize()) {
-    if (glass) GlassBackdrop()
-    Scaffold(
-        containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
-        snackbarHost = {
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.navigationBarsPadding()
-            )
-        },
-        floatingActionButton = {
-            AnimatedVisibility(
-                visible = showScrollToNext,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                SmallFloatingActionButton(
-                    onClick = {
-                        if (state.nextTrainIndex >= 0) {
-                            scope.launch {
-                                listState.animateScrollToItem(state.nextTrainIndex)
-                            }
-                        }
-                    },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    shape = CircleShape
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ArrowDownward,
-                        contentDescription = "Ke kereta terdekat"
-                    )
-                }
+        if (glass) GlassBackdrop()
+        Scaffold(
+            containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.navigationBarsPadding()
+                )
             }
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = innerPadding.calculateBottomPadding())
-        ) {
-            HeroStationHeader(
-                stations = state.stations,
-                selectedStationCode = state.selectedStationCode,
-                selectedStationName = state.selectedStationName,
-                currentTimeText = state.currentTimeText,
-                isWeekend = state.isWeekend,
-                nextTrain = state.nextTrain,
-                selectedDirection = state.selectedDirection,
-                destinationName = destinationName,
-                onDestinationClick = { showDestinationDialog = true },
-                onSelectStation = { viewModel.selectStation(it) },
-                onRefreshClick = { viewModel.refreshNow() },
-                onSettingsClick = { showUrlDialog = true }
-            )
-
+        ) { innerPadding ->
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 14.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .fillMaxSize()
+                    .padding(bottom = innerPadding.calculateBottomPadding())
             ) {
-                MainTabSegmentedControl(
-                    selected = state.selectedTab,
-                    onSelect = { viewModel.selectTab(it) }
+                TripHeader(
+                    mode = state.mode,
+                    stations = state.stations,
+                    homeCode = state.selectedStationCode,
+                    homeName = homeName,
+                    workCode = state.selectedDestinationCode,
+                    workName = workName,
+                    routePlan = state.routePlan,
+                    currentTimeText = state.currentTimeText,
+                    isWeekend = state.isWeekend,
+                    onSelectStation = { viewModel.selectStation(it) },
+                    onPickWorkStation = { showDestinationDialog = true },
+                    onRefreshClick = { viewModel.refreshNow() },
+                    onSettingsClick = { showUrlDialog = true }
                 )
 
-                SyncStatusBar(
-                    lastUpdatedText = state.lastUpdatedText,
-                    isSyncing = state.isSyncing,
-                    autoSyncEnabled = state.autoSyncEnabled,
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 14.dp, bottom = 4.dp)
+                ) {
+                    TripModeTabs(
+                        selected = state.mode,
+                        onSelect = { viewModel.selectMode(it) }
+                    )
+                }
+
+                TripContent(
+                    state = state,
+                    homeName = homeName,
+                    originName = originName,
+                    destinationName = destinationName,
+                    onPickWorkStation = { showDestinationDialog = true },
+                    onSelectWorkStation = { viewModel.selectDestination(it) },
+                    onSelectTargetArrival = { viewModel.selectTargetArrival(it) },
+                    onSelectReturnWindow = { viewModel.selectReturnWindow(it) },
+                    onToggleShowPassed = { viewModel.toggleShowPassed() },
                     onSyncClick = { viewModel.syncFromGitHub() },
                     onAutoSyncToggle = { viewModel.toggleAutoSync(it) }
                 )
             }
-
-            Crossfade(
-                targetState = state.selectedTab == MainTab.REKOMENDASI,
-                label = "tabContent",
-                modifier = Modifier.fillMaxSize()
-            ) { isRecommendation ->
-            if (isRecommendation) {
-                RecommendationContent(
-                    stationCode = state.selectedStationCode,
-                    stationName = state.selectedStationName,
-                    destinationName = destinationName,
-                    routePlan = state.activeRoutePlan,
-                    travelMinutes = state.travelToTanahAbangMinutes,
-                    targetArrival = state.targetArrivalTime,
-                    recommendations = state.morningRecommendations,
-                    selectedReturnWindow = state.selectedReturnWindow,
-                    onPickDestinationClick = { showDestinationDialog = true },
-                    onSelectDestination = { viewModel.selectDestination(it) },
-                    onSelectTargetArrival = { viewModel.selectTargetArrival(it) },
-                    onSelectReturnWindow = { viewModel.selectReturnWindow(it) }
-                )
-            } else if (state.schedules.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Tidak ada jadwal untuk arah ini.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 12.dp,
-                        bottom = 28.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(
-                        items = state.schedules,
-                        key = { "${it.schedule.trainId}-${it.schedule.departureTime}" }
-                    ) { item ->
-                        val plan = state.activeRoutePlan
-                        val missesDestination = plan != null &&
-                            item.schedule.direction == plan.direction &&
-                            !GreenLineRoute.doesTrainReachDestination(item.schedule, plan.destination.code)
-                        ScheduleTimelineCard(
-                            item = item,
-                            missesDestinationName = if (missesDestination) plan?.destination?.name else null,
-                            modifier = Modifier.animateItem()
-                        )
-                    }
-                }
-            }
-            }
         }
-    }
     }
 
     if (showUrlDialog) {
@@ -317,6 +228,9 @@ fun MainScreen(viewModel: MainViewModel) {
         DestinationPickerSheet(
             originCode = state.selectedStationCode,
             currentDestinationCode = state.selectedDestinationCode,
+            title = if (isDeparture) "Pilih Stasiun Tujuan" else "Pilih Stasiun Awal Pulang",
+            pickedLabel = if (isDeparture) "Tujuan" else "Naik",
+            reversed = !isDeparture,
             onDismiss = { showDestinationDialog = false },
             onSelect = {
                 viewModel.selectDestination(it)
@@ -326,57 +240,152 @@ fun MainScreen(viewModel: MainViewModel) {
     }
 }
 
+private fun String.toTitleCase(): String =
+    lowercase().split(" ").joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
+
 @Composable
-private fun HeroStationHeader(
+private fun TripContent(
+    state: MainUiState,
+    homeName: String,
+    originName: String,
+    destinationName: String,
+    onPickWorkStation: () -> Unit,
+    onSelectWorkStation: (String) -> Unit,
+    onSelectTargetArrival: (LocalTime) -> Unit,
+    onSelectReturnWindow: (ReturnWindow) -> Unit,
+    onToggleShowPassed: () -> Unit,
+    onSyncClick: () -> Unit,
+    onAutoSyncToggle: (Boolean) -> Unit
+) {
+    val isDeparture = state.mode == TripMode.BERANGKAT
+    val travelMinutes = state.routePlan?.estimatedMinutes ?: 0L
+    val visibleTrips = remember(state.trips, state.showPassedTrips) {
+        if (state.showPassedTrips) state.trips else state.trips.filter { !it.isPassed }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item(key = "next") {
+            NextTripCard(
+                trip = state.nextTrip,
+                mode = state.mode,
+                originName = originName,
+                destinationName = destinationName
+            )
+        }
+
+        item(key = "recommendation") {
+            RecommendationCard(
+                mode = state.mode,
+                originName = originName,
+                destinationName = destinationName,
+                travelMinutes = travelMinutes,
+                targetArrival = state.targetArrivalTime,
+                selectedReturnWindow = state.selectedReturnWindow,
+                recommendations = state.recommendations,
+                onSelectTargetArrival = onSelectTargetArrival,
+                onSelectReturnWindow = onSelectReturnWindow
+            )
+        }
+
+        item(key = "route") {
+            RouteCard(
+                title = if (isDeparture) "RUTE BERANGKAT" else "RUTE PULANG",
+                pickLabel = if (isDeparture) "Ubah tujuan" else "Ubah stasiun awal",
+                originName = originName,
+                destinationName = destinationName,
+                routePlan = state.routePlan,
+                lockedAtStart = isDeparture,
+                onPickDestinationClick = onPickWorkStation,
+                onSelectDestination = onSelectWorkStation
+            )
+        }
+
+        item(key = "scheduleHeader") {
+            ScheduleSectionHeader(
+                mode = state.mode,
+                originName = originName,
+                destinationName = destinationName,
+                homeName = homeName,
+                showPassed = state.showPassedTrips,
+                onToggle = onToggleShowPassed
+            )
+        }
+
+        if (visibleTrips.isEmpty()) {
+            item(key = "emptySchedule") {
+                Text(
+                    text = if (state.trips.isEmpty()) {
+                        "Tidak ada jadwal untuk rute ini."
+                    } else {
+                        "Tidak ada kereta tersisa hari ini."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            items(
+                items = visibleTrips,
+                key = { "${state.mode}-${it.schedule.trainId}-${it.boardingTime}" }
+            ) { item ->
+                ScheduleTimelineCard(item = item, modifier = Modifier.animateItem())
+            }
+        }
+
+        item(key = "sync") {
+            SyncStatusBar(
+                lastUpdatedText = state.lastUpdatedText,
+                isSyncing = state.isSyncing,
+                autoSyncEnabled = state.autoSyncEnabled,
+                onSyncClick = onSyncClick,
+                onAutoSyncToggle = onAutoSyncToggle
+            )
+        }
+    }
+}
+
+@Composable
+private fun TripHeader(
+    mode: TripMode,
     stations: List<StationScheduleGroup>,
-    selectedStationCode: String,
-    selectedStationName: String,
+    homeCode: String,
+    homeName: String,
+    workCode: String,
+    workName: String,
+    routePlan: RoutePlan?,
     currentTimeText: String,
     isWeekend: Boolean,
-    nextTrain: ScheduleItemState?,
-    selectedDirection: Direction,
-    destinationName: String,
-    onDestinationClick: () -> Unit,
     onSelectStation: (String) -> Unit,
+    onPickWorkStation: () -> Unit,
     onRefreshClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     val glass = LocalGlass.current
+    val shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
     val headerBrush = if (glass) {
         Brush.verticalGradient(
-            colors = listOf(
-                Color.White.copy(alpha = 0.16f),
-                Color.White.copy(alpha = 0.06f)
-            )
+            colors = listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.06f))
         )
     } else {
         Brush.linearGradient(
-            colors = listOf(
-                Color(0xFF073B26),
-                Color(0xFF0D5C3C),
-                Color(0xFF12724B)
-            )
+            colors = listOf(Color(0xFF073B26), Color(0xFF0D5C3C), Color(0xFF12724B))
         )
     }
-    val displayStation = selectedStationName.lowercase().replaceFirstChar { it.uppercase() }
+    val stops = ((routePlan?.stationsPassed?.size ?: 0) - 1).coerceAtLeast(0)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                brush = headerBrush,
-                shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
-            )
-            .then(
-                if (glass) {
-                    Modifier.border(
-                        border = glassBorder(),
-                        shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
-                    )
-                } else {
-                    Modifier
-                }
-            )
+            .background(brush = headerBrush, shape = shape)
+            .then(if (glass) Modifier.border(border = glassBorder(), shape = shape) else Modifier)
             .statusBarsPadding()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 18.dp)
     ) {
@@ -386,26 +395,22 @@ private fun HeroStationHeader(
                 verticalAlignment = Alignment.Top
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    Surface(
+                        color = Color.White.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(50)
                     ) {
-                        Surface(
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(50)
-                        ) {
-                            Text(
-                                text = "$selectedStationCode • GREEN LINE",
-                                color = KrlColors.EmeraldBright,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
+                        Text(
+                            text = "GREEN LINE • ${if (isWeekend) "AKHIR PEKAN" else "HARI KERJA"}",
+                            color = KrlColors.EmeraldBright,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Stasiun $displayStation",
+                        text = if (mode == TripMode.BERANGKAT) "Berangkat Kerja" else "Pulang Kerja",
                         color = Color.White,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
@@ -414,51 +419,13 @@ private fun HeroStationHeader(
                     )
                     if (currentTimeText.isNotEmpty()) {
                         Text(
-                            text = "$currentTimeText • ${if (isWeekend) "Akhir Pekan" else "Hari Kerja"}",
+                            text = "Sekarang $currentTimeText",
                             color = Color.White.copy(alpha = 0.8f),
                             style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 1
                         )
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Surface(
-                        color = Color.White.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .clickable(onClick = onDestinationClick)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Flag,
-                                contentDescription = null,
-                                tint = KrlColors.EmeraldBright,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "Tujuan: $destinationName",
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Icon(
-                                imageVector = Icons.Rounded.ExpandMore,
-                                contentDescription = "Ubah stasiun tujuan",
-                                tint = Color.White.copy(alpha = 0.85f),
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
                 }
-
                 Row(
                     modifier = Modifier.padding(start = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -471,52 +438,177 @@ private fun HeroStationHeader(
                     HeaderIconButton(
                         onClick = onSettingsClick,
                         icon = Icons.Rounded.Tune,
-                        contentDescription = "Pengaturan URL GitHub"
+                        contentDescription = "Pengaturan"
                     )
                 }
             }
 
-            if (stations.size > 1) {
+            // Stasiun awal & tujuan bertukar posisi mengikuti mode Berangkat / Pulang.
+            Crossfade(targetState = mode, label = "routeSlots") { m ->
+                val homeSlot: @Composable (Modifier) -> Unit = { mod ->
+                    HomeStationSlot(
+                        label = if (m == TripMode.BERANGKAT) "STASIUN AWAL" else "STASIUN TUJUAN",
+                        stations = stations,
+                        homeCode = homeCode,
+                        homeName = homeName,
+                        onSelectStation = onSelectStation,
+                        modifier = mod
+                    )
+                }
+                val workSlot: @Composable (Modifier) -> Unit = { mod ->
+                    RouteSlot(
+                        label = if (m == TripMode.BERANGKAT) "STASIUN TUJUAN" else "STASIUN AWAL",
+                        name = workName,
+                        caption = "$workCode • Tempat kerja",
+                        showChevron = true,
+                        onClick = onPickWorkStation,
+                        modifier = mod
+                    )
+                }
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    stations.forEach { station ->
-                        val isSelected = station.stationCode.equals(selectedStationCode, ignoreCase = true)
-                        val label = station.stationName.lowercase().replaceFirstChar { it.uppercase() }
-                        val chipColor by animateColorAsState(
-                            targetValue = if (isSelected) {
-                                KrlColors.EmeraldBright
-                            } else {
-                                Color.White.copy(alpha = 0.14f)
-                            },
-                            label = "stationChip"
-                        )
-                        Surface(
-                            color = chipColor,
-                            shape = RoundedCornerShape(50),
+                    if (m == TripMode.BERANGKAT) homeSlot(Modifier.weight(1f)) else workSlot(Modifier.weight(1f))
+                    Surface(color = Color.White.copy(alpha = 0.18f), shape = CircleShape) {
+                        Icon(
+                            imageVector = Icons.Rounded.ArrowForward,
+                            contentDescription = "menuju",
+                            tint = Color.White,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .clickable { onSelectStation(station.stationCode) }
-                        ) {
-                            Text(
-                                text = "$label (${station.stationCode})",
-                                color = if (isSelected) Color(0xFF042F1E) else Color.White,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            )
-                        }
+                                .padding(6.dp)
+                                .size(18.dp)
+                        )
                     }
+                    if (m == TripMode.BERANGKAT) workSlot(Modifier.weight(1f)) else homeSlot(Modifier.weight(1f))
                 }
             }
 
-            NextTrainSpotlightCard(
-                nextTrain = nextTrain,
-                selectedDirection = selectedDirection
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Schedule,
+                    contentDescription = null,
+                    tint = KrlColors.EmeraldBright,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = if (routePlan != null) {
+                        "Estimasi perjalanan ±${routePlan.estimatedMinutes} menit • $stops perhentian"
+                    } else {
+                        "Pilih stasiun kerja untuk melihat estimasi"
+                    },
+                    color = Color.White.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 0.sp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RouteSlot(
+    label: String,
+    name: String,
+    caption: String,
+    showChevron: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = Color.White.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    color = KrlColors.EmeraldBright,
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.4.sp),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+                Text(
+                    text = name,
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = caption,
+                    color = Color.White.copy(alpha = 0.72f),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (showChevron) {
+                Icon(
+                    imageVector = Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+/** Slot stasiun rumah (Serpong / Jurangmangu) dengan menu pilihan. */
+@Composable
+private fun HomeStationSlot(
+    label: String,
+    stations: List<StationScheduleGroup>,
+    homeCode: String,
+    homeName: String,
+    onSelectStation: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        RouteSlot(
+            label = label,
+            name = homeName,
+            caption = "$homeCode • Rumah",
+            showChevron = stations.size > 1,
+            onClick = { if (stations.size > 1) expanded = true },
+            modifier = Modifier.fillMaxWidth()
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            stations.forEach { station ->
+                val selected = station.stationCode.equals(homeCode, ignoreCase = true)
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = "${station.stationName.toTitleCase()} (${station.stationCode})",
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                        )
+                    },
+                    trailingIcon = {
+                        if (selected) {
+                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelectStation(station.stationCode)
+                    }
+                )
+            }
         }
     }
 }
@@ -544,29 +636,33 @@ private fun HeaderIconButton(
 }
 
 @Composable
-private fun NextTrainSpotlightCard(
-    nextTrain: ScheduleItemState?,
-    selectedDirection: Direction
+private fun NextTripCard(
+    trip: TripItem?,
+    mode: TripMode,
+    originName: String,
+    destinationName: String
 ) {
-    Surface(
-        color = Color.White.copy(alpha = 0.12f),
-        shape = RoundedCornerShape(20.dp),
-        border = if (LocalGlass.current) glassBorder() else BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
-        modifier = Modifier.fillMaxWidth()
+    val glass = LocalGlass.current
+    val shape = RoundedCornerShape(22.dp)
+    val brush = if (glass) {
+        Brush.linearGradient(listOf(KrlColors.EmeraldAccent.copy(alpha = 0.34f), KrlColors.EmeraldAccent.copy(alpha = 0.12f)))
+    } else {
+        Brush.linearGradient(listOf(Color(0xFF0D5C3C), Color(0xFF12724B)))
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(brush)
+            .then(if (glass) Modifier.border(glassBorder(), shape) else Modifier)
+            .padding(16.dp)
     ) {
-        if (nextTrain == null) {
+        if (trip == null) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Schedule,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.8f)
-                )
+                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = Color.White.copy(alpha = 0.85f))
                 Column {
                     Text(
                         text = "Operasional Hari Ini Selesai",
@@ -575,27 +671,22 @@ private fun NextTrainSpotlightCard(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Tidak ada kereta tersisa arah ${selectedDirection.shortLabel}.",
-                        color = Color.White.copy(alpha = 0.78f),
+                        text = "Tidak ada kereta ${mode.label.lowercase()} tersisa dari $originName.",
+                        color = Color.White.copy(alpha = 0.8f),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
         } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
+            val travel = Duration.between(trip.boardingTime, trip.arrivalTime).toMinutes()
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "BERIKUTNYA • ARAH ${selectedDirection.shortLabel.uppercase()}",
+                    text = "KERETA BERIKUTNYA • ${mode.label.uppercase()}",
                     color = KrlColors.EmeraldBright,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.4.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 1
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -603,10 +694,10 @@ private fun NextTrainSpotlightCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = nextTrain.schedule.departureTime,
+                        text = RecommendationCalculator.formatTime(trip.boardingTime),
                         color = Color.White,
                         style = TextStyle(
-                            fontSize = 32.sp,
+                            fontSize = 34.sp,
                             fontWeight = FontWeight.ExtraBold,
                             fontFeatureSettings = "tnum"
                         ),
@@ -614,7 +705,7 @@ private fun NextTrainSpotlightCard(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = nextTrain.schedule.destination,
+                            text = "Naik di $originName",
                             color = Color.White,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
@@ -622,22 +713,46 @@ private fun NextTrainSpotlightCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "KA ${nextTrain.schedule.trainId}",
-                            color = Color.White.copy(alpha = 0.76f),
-                            style = MaterialTheme.typography.labelSmall
+                            text = "KA ${trip.schedule.trainId} • ke ${trip.schedule.destination.toTitleCase()}",
+                            color = Color.White.copy(alpha = 0.78f),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Surface(
-                        color = KrlColors.EmeraldBright,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
+                    Surface(color = KrlColors.EmeraldBright, shape = RoundedCornerShape(12.dp)) {
                         Text(
-                            text = nextTrain.countdownText,
+                            text = trip.countdownText,
                             color = Color(0xFF042F1E),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+                Surface(
+                    color = Color.White.copy(alpha = 0.14f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.Flag,
+                            contentDescription = null,
+                            tint = KrlColors.EmeraldBright,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Tiba di $destinationName ~${RecommendationCalculator.formatTime(trip.arrivalTime)} WIB • ±$travel menit",
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 0.sp),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -647,12 +762,12 @@ private fun NextTrainSpotlightCard(
 }
 
 @Composable
-private fun MainTabSegmentedControl(
-    selected: MainTab,
-    onSelect: (MainTab) -> Unit
+private fun TripModeTabs(
+    selected: TripMode,
+    onSelect: (TripMode) -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
-    val tabs = MainTab.entries
+    val tabs = TripMode.entries
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(16.dp),
@@ -677,7 +792,7 @@ private fun MainTabSegmentedControl(
                 modifier = Modifier
                     .offset(x = indicatorOffset)
                     .width(tabWidth)
-                    .height(40.dp)
+                    .height(44.dp)
             ) {}
 
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -694,25 +809,30 @@ private fun MainTabSegmentedControl(
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .height(40.dp)
+                            .height(44.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable {
                                 if (!isSelected) {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onSelect(tab)
                                 }
-                            }
-                            .padding(horizontal = 2.dp),
+                            },
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Icon(
+                            imageVector = if (tab == TripMode.BERANGKAT) Icons.Rounded.WbSunny else Icons.Rounded.NightsStay,
+                            contentDescription = null,
+                            tint = contentColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = tab.label,
                             color = contentColor,
-                            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp),
+                            style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 0.sp),
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 1
                         )
                     }
                 }
@@ -722,280 +842,244 @@ private fun MainTabSegmentedControl(
 }
 
 @Composable
-private fun RecommendationContent(
-    stationCode: String,
-    stationName: String,
+private fun RecommendationCard(
+    mode: TripMode,
+    originName: String,
     destinationName: String,
-    routePlan: RoutePlan?,
     travelMinutes: Long,
     targetArrival: LocalTime,
-    recommendations: List<DepartureRecommendation>,
     selectedReturnWindow: ReturnWindow,
-    onPickDestinationClick: () -> Unit,
-    onSelectDestination: (String) -> Unit,
+    recommendations: List<DepartureRecommendation>,
     onSelectTargetArrival: (LocalTime) -> Unit,
     onSelectReturnWindow: (ReturnWindow) -> Unit
 ) {
+    val isDeparture = mode == TripMode.BERANGKAT
+    val haptic = LocalHapticFeedback.current
     val targetOptions = remember {
-        listOf(
-            LocalTime.of(6, 30),
-            LocalTime.of(7, 0),
-            LocalTime.of(7, 30),
-            LocalTime.of(8, 0)
-        )
+        listOf(LocalTime.of(6, 30), LocalTime.of(7, 0), LocalTime.of(7, 30), LocalTime.of(8, 0))
     }
-    val displayStation = stationName.lowercase().replaceFirstChar { it.uppercase() }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = 12.dp,
-            bottom = 28.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(18.dp),
+        border = glassBorder(),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        item {
-            RouteCard(
-                originName = displayStation,
-                destinationName = destinationName,
-                routePlan = routePlan,
-                onPickDestinationClick = onPickDestinationClick,
-                onSelectDestination = onSelectDestination
-            )
-        }
-
-        item {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(18.dp),
-                border = glassBorder(),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = "BERANGKAT • ${stationName.uppercase()} → ${destinationName.uppercase()}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Target tiba di $destinationName ≤ ${RecommendationCalculator.formatTime(targetArrival)} WIB",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Naik dari Stasiun $displayStation ($stationCode) ke $destinationName, estimasi waktu tempuh ±$travelMinutes menit.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        targetOptions.forEach { option ->
-                            val isSelected = option == targetArrival
-                            Surface(
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceVariant
-                                },
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { onSelectTargetArrival(option) }
-                            ) {
-                                Box(
-                                    modifier = Modifier.padding(vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = RecommendationCalculator.formatTime(option),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (recommendations.isEmpty()) {
-                        Text(
-                            text = "Tidak ada kereta menuju $destinationName di jendela waktu ini. Coba ubah target jam atau stasiun tujuan.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "REKOMENDASI ${mode.label.uppercase()}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = if (isDeparture) {
+                        "Target tiba di $destinationName ≤ ${RecommendationCalculator.formatTime(targetArrival)} WIB"
                     } else {
-                        Column(
-                            modifier = Modifier.animateContentSize(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        "Pulang dari $originName mulai ${RecommendationCalculator.formatTime(selectedReturnWindow.startTime)} WIB"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "$originName → $destinationName • estimasi perjalanan ±$travelMinutes menit.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            if (isDeparture) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    targetOptions.forEach { option ->
+                        val isSelected = option == targetArrival
+                        Surface(
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelectTargetArrival(option)
+                                }
                         ) {
-                            recommendations.forEach { rec ->
-                                DepartureRecommendationCard(rec = rec, targetArrival = targetArrival)
+                            Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = RecommendationCalculator.formatTime(option),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
                 }
-            }
-        }
-
-        item {
-            val estReturnArrival = selectedReturnWindow.sampleDeparture
-                .plusMinutes(travelMinutes)
-
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(18.dp),
-                border = glassBorder(),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = "PULANG FLEKSIBEL • ${destinationName.uppercase()} → ${stationName.uppercase()}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Pilih jendela jam pulang yang nyaman",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Dari $destinationName ke $displayStation, Green Line melintas tiap ±15–25 menit (±$travelMinutes menit perjalanan).",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ReturnWindow.entries.chunked(2).forEach { rowItems ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                rowItems.forEach { window ->
-                                    val isSelected = window == selectedReturnWindow
-                                    Surface(
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.primaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceVariant
-                                        },
-                                        shape = RoundedCornerShape(12.dp),
-                                        border = if (isSelected) {
-                                            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                                        } else {
-                                            null
-                                        },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .clickable { onSelectReturnWindow(window) }
-                                    ) {
-                                        Column(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                                        ) {
-                                            Text(
-                                                text = window.label,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (isSelected) {
-                                                    MaterialTheme.colorScheme.primary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurface
-                                                }
-                                            )
-                                            Text(
-                                                text = window.rangeLabel,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ReturnWindow.entries.chunked(2).forEach { rowItems ->
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            rowItems.forEach { window ->
+                                val isSelected = window == selectedReturnWindow
+                                Surface(
+                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onSelectReturnWindow(window)
                                         }
+                                ) {
+                                    Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                                        Text(
+                                            text = window.label,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = window.rangeLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
                         }
                     }
-
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
+                }
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Simulasi: naik ~${RecommendationCalculator.formatTime(selectedReturnWindow.sampleDeparture)} WIB",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Surface(
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                    shape = RoundedCornerShape(8.dp)
-                                ) {
-                                    Text(
-                                        text = selectedReturnWindow.crowdLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                    )
-                                }
-                            }
-                            Text(
-                                text = "Estimasi tiba di $displayStation: ~${RecommendationCalculator.formatTime(estReturnArrival)} WIB",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = selectedReturnWindow.tip,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        InfoChip(selectedReturnWindow.crowdLabel)
+                        Text(
+                            text = selectedReturnWindow.tip,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
             }
+
+            if (recommendations.isEmpty()) {
+                Text(
+                    text = if (isDeparture) {
+                        "Tidak ada kereta menuju $destinationName di jendela waktu ini. Coba ubah target jam atau stasiun tujuan."
+                    } else {
+                        "Tidak ada kereta dari $originName setelah jam ini. Coba pilih jendela waktu lebih awal."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Column(
+                    modifier = Modifier.animateContentSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    recommendations.forEach { rec ->
+                        val bufferText = if (isDeparture) {
+                            when {
+                                rec.bufferMinutes > 0 -> "${rec.bufferMinutes} mnt sebelum ${RecommendationCalculator.formatTime(targetArrival)}"
+                                rec.bufferMinutes == 0L -> "Tepat pukul ${RecommendationCalculator.formatTime(targetArrival)}"
+                                else -> "Lewat ${-rec.bufferMinutes} mnt dari target"
+                            }
+                        } else {
+                            if (rec.bufferMinutes <= 0L) {
+                                "Tepat ${RecommendationCalculator.formatTime(selectedReturnWindow.startTime)}"
+                            } else {
+                                "Tunggu ${rec.bufferMinutes} mnt dari ${RecommendationCalculator.formatTime(selectedReturnWindow.startTime)}"
+                            }
+                        }
+                        DepartureRecommendationCard(
+                            rec = rec,
+                            bufferText = bufferText,
+                            travelMinutes = travelMinutes
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScheduleSectionHeader(
+    mode: TripMode,
+    originName: String,
+    destinationName: String,
+    homeName: String,
+    showPassed: Boolean,
+    onToggle: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "JADWAL ${mode.label.uppercase()} • $originName → $destinationName",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Surface(
+                color = if (showPassed) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(50),
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clickable(onClick = onToggle)
+            ) {
+                Text(
+                    text = if (showPassed) "Sembunyikan yang lewat" else "Tampilkan yang lewat",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                )
+            }
+        }
+        if (mode == TripMode.PULANG) {
+            Text(
+                text = "Jam naik di $originName adalah estimasi dari jadwal Stasiun $homeName dikurangi waktu tempuh.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
 
 @Composable
 private fun RouteCard(
+    title: String,
+    pickLabel: String,
+    lockedAtStart: Boolean,
     originName: String,
     destinationName: String,
     routePlan: RoutePlan?,
@@ -1024,7 +1108,7 @@ private fun RouteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "RUTE PERJALANAN",
+                    text = title,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -1042,7 +1126,7 @@ private fun RouteCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Ubah tujuan",
+                        text = pickLabel,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1120,7 +1204,11 @@ private fun RouteCard(
                     enter = expandVertically() + fadeIn(),
                     exit = shrinkVertically() + fadeOut()
                 ) {
-                    RouteStrip(routePlan = routePlan, onSelectStation = onSelectDestination)
+                    RouteStrip(
+                        routePlan = routePlan,
+                        lockedAtStart = lockedAtStart,
+                        onSelectStation = onSelectDestination
+                    )
                 }
             }
         }
@@ -1147,6 +1235,7 @@ private fun InfoChip(text: String) {
 @Composable
 private fun RouteStrip(
     routePlan: RoutePlan,
+    lockedAtStart: Boolean,
     onSelectStation: (String) -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
@@ -1172,7 +1261,7 @@ private fun RouteStrip(
                 modifier = Modifier
                     .width(76.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable(enabled = !isOrigin) {
+                    .clickable(enabled = if (lockedAtStart) !isOrigin else !isDestination) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelectStation(station.code)
                     }
@@ -1224,7 +1313,7 @@ private fun RouteStrip(
                     modifier = Modifier.padding(horizontal = 2.dp)
                 )
                 Text(
-                    text = if (isOrigin) "Asal" else "+${kotlin.math.abs(station.minutesFromTanahAbang - routePlan.origin.minutesFromTanahAbang)}m",
+                    text = if (isOrigin) "Awal" else "+${kotlin.math.abs(station.minutesFromTanahAbang - routePlan.origin.minutesFromTanahAbang)}m",
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isOrigin) primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
@@ -1238,6 +1327,9 @@ private fun RouteStrip(
 private fun DestinationPickerSheet(
     originCode: String,
     currentDestinationCode: String,
+    title: String,
+    pickedLabel: String,
+    reversed: Boolean,
     onDismiss: () -> Unit,
     onSelect: (String) -> Unit
 ) {
@@ -1275,7 +1367,7 @@ private fun DestinationPickerSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Pilih Stasiun Tujuan",
+                text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -1290,7 +1382,7 @@ private fun DestinationPickerSheet(
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = if (plan != null) {
-                            "${origin?.name} → ${plan.destination.name}"
+                            if (reversed) "${plan.destination.name} → ${origin?.name}" else "${origin?.name} → ${plan.destination.name}"
                         } else {
                             "Pilih stasiun di daftar"
                         },
@@ -1370,6 +1462,7 @@ private fun DestinationPickerSheet(
                         pendingIdx = pendingIdx,
                         lo = lo,
                         hi = hi,
+                        pickedLabel = pickedLabel,
                         minutesFromOrigin = origin?.let {
                             kotlin.math.abs(station.minutesFromTanahAbang - it.minutesFromTanahAbang)
                         } ?: 0L,
@@ -1411,6 +1504,7 @@ private fun StationPickerRow(
     lo: Int,
     hi: Int,
     minutesFromOrigin: Long,
+    pickedLabel: String,
     onClick: () -> Unit
 ) {
     val isOrigin = index == originIdx
@@ -1499,8 +1593,8 @@ private fun StationPickerRow(
         }
 
         when {
-            isOrigin -> InfoChip("Asal")
-            isDestination -> InfoChip("Tujuan • ±${minutesFromOrigin}m")
+            isOrigin -> InfoChip("Rumah")
+            isDestination -> InfoChip("$pickedLabel • ±${minutesFromOrigin}m")
             else -> Text(
                 text = "±${minutesFromOrigin}m",
                 style = MaterialTheme.typography.labelMedium,
@@ -1514,7 +1608,8 @@ private fun StationPickerRow(
 @Composable
 private fun DepartureRecommendationCard(
     rec: DepartureRecommendation,
-    targetArrival: LocalTime
+    bufferText: String,
+    travelMinutes: Long
 ) {
     val isOptimal = rec.tier == RecommendationTier.OPTIMAL
     val containerColor = if (isOptimal) {
@@ -1526,12 +1621,6 @@ private fun DepartureRecommendationCard(
         BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
     } else {
         glassBorder()
-    }
-
-    val bufferText = when {
-        rec.bufferMinutes > 0 -> "${rec.bufferMinutes} mnt sebelum ${RecommendationCalculator.formatTime(targetArrival)}"
-        rec.bufferMinutes == 0L -> "Tepat pukul ${RecommendationCalculator.formatTime(targetArrival)}"
-        else -> "Lewat ${-rec.bufferMinutes} mnt dari target"
     }
 
     Surface(
@@ -1549,7 +1638,7 @@ private fun DepartureRecommendationCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = rec.schedule.departureTime,
+                text = RecommendationCalculator.formatTime(rec.boardingTime),
                 style = TextStyle(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -1609,13 +1698,19 @@ private fun DepartureRecommendationCard(
                 }
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = "Est. tiba ~${RecommendationCalculator.formatTime(rec.estimatedArrival)} WIB • $bufferText",
+                    text = "Tiba ~${RecommendationCalculator.formatTime(rec.estimatedArrival)} WIB • ±$travelMinutes mnt perjalanan",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Text(
+                    text = bufferText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isOptimal) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 if (rec.isPassedToday) {
                     Text(
-                        text = "Sudah berangkat hari ini (opsi untuk besok)",
+                        text = "Sudah lewat hari ini (opsi untuk besok)",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -1733,8 +1828,7 @@ private fun SyncStatusBar(
 
 @Composable
 private fun ScheduleTimelineCard(
-    item: ScheduleItemState,
-    missesDestinationName: String?,
+    item: TripItem,
     modifier: Modifier = Modifier
 ) {
     val containerColor = when {
@@ -1768,7 +1862,7 @@ private fun ScheduleTimelineCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = item.schedule.departureTime,
+                text = RecommendationCalculator.formatTime(item.boardingTime),
                 style = TextStyle(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -1807,7 +1901,7 @@ private fun ScheduleTimelineCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "KA ${item.schedule.trainId}",
+                        text = "KA ${item.schedule.trainId} • tiba ~${RecommendationCalculator.formatTime(item.arrivalTime)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1821,19 +1915,6 @@ private fun ScheduleTimelineCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = KrlColors.EmeraldMuted,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
-                            )
-                        }
-                    }
-                    if (missesDestinationName != null) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                text = "Tidak sampai $missesDestinationName",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                             )
                         }
