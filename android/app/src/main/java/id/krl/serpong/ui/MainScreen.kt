@@ -112,7 +112,10 @@ import id.krl.serpong.data.RoutePlan
 import id.krl.serpong.data.model.Direction
 import id.krl.serpong.data.model.ScheduleItemState
 import id.krl.serpong.data.model.StationScheduleGroup
+import id.krl.serpong.ui.theme.GlassBackdrop
 import id.krl.serpong.ui.theme.KrlColors
+import id.krl.serpong.ui.theme.LocalGlass
+import id.krl.serpong.ui.theme.glassBorder
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 
@@ -149,8 +152,11 @@ fun MainScreen(viewModel: MainViewModel) {
         }
     }
 
+    val glass = LocalGlass.current
+    Box(modifier = Modifier.fillMaxSize()) {
+    if (glass) GlassBackdrop()
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState,
@@ -288,9 +294,12 @@ fun MainScreen(viewModel: MainViewModel) {
             }
         }
     }
+    }
 
     if (showUrlDialog) {
         RemoteUrlDialog(
+            glassTheme = state.glassTheme,
+            onGlassThemeChange = { viewModel.toggleGlassTheme(it) },
             currentUrl = state.remoteUrl,
             onDismiss = { showUrlDialog = false },
             onSave = {
@@ -332,13 +341,23 @@ private fun HeroStationHeader(
     onRefreshClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
-    val headerBrush = Brush.linearGradient(
-        colors = listOf(
-            Color(0xFF073B26),
-            Color(0xFF0D5C3C),
-            Color(0xFF12724B)
+    val glass = LocalGlass.current
+    val headerBrush = if (glass) {
+        Brush.verticalGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.16f),
+                Color.White.copy(alpha = 0.06f)
+            )
         )
-    )
+    } else {
+        Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF073B26),
+                Color(0xFF0D5C3C),
+                Color(0xFF12724B)
+            )
+        )
+    }
     val displayStation = selectedStationName.lowercase().replaceFirstChar { it.uppercase() }
 
     Box(
@@ -347,6 +366,16 @@ private fun HeroStationHeader(
             .background(
                 brush = headerBrush,
                 shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
+            )
+            .then(
+                if (glass) {
+                    Modifier.border(
+                        border = glassBorder(),
+                        shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
+                    )
+                } else {
+                    Modifier
+                }
             )
             .statusBarsPadding()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 18.dp)
@@ -522,7 +551,7 @@ private fun NextTrainSpotlightCard(
     Surface(
         color = Color.White.copy(alpha = 0.12f),
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+        border = if (LocalGlass.current) glassBorder() else BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         if (nextTrain == null) {
@@ -641,9 +670,10 @@ private fun MainTabSegmentedControl(
                 label = "tabIndicator"
             )
             Surface(
-                color = MaterialTheme.colorScheme.surface,
+                color = if (LocalGlass.current) Color.White.copy(alpha = 0.20f) else MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(12.dp),
-                shadowElevation = 2.dp,
+                shadowElevation = if (LocalGlass.current) 0.dp else 2.dp,
+                border = if (LocalGlass.current) glassBorder() else null,
                 modifier = Modifier
                     .offset(x = indicatorOffset)
                     .width(tabWidth)
@@ -740,7 +770,7 @@ private fun RecommendationContent(
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = glassBorder(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -833,7 +863,7 @@ private fun RecommendationContent(
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = glassBorder(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -978,7 +1008,7 @@ private fun RouteCard(
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = glassBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
@@ -1235,7 +1265,7 @@ private fun DestinationPickerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Column(
             modifier = Modifier
@@ -1495,7 +1525,7 @@ private fun DepartureRecommendationCard(
     val border = if (isOptimal) {
         BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
     } else {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        glassBorder()
     }
 
     val bufferText = when {
@@ -1607,7 +1637,7 @@ private fun SyncStatusBar(
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = glassBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(spring(stiffness = Spring.StiffnessMedium))
@@ -1713,7 +1743,7 @@ private fun ScheduleTimelineCard(
     }
     val borderStroke = when {
         item.isNext -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-        else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        else -> glassBorder()
     }
     val rowAlpha = if (item.isPassed) 0.45f else 1f
     val dotColor = when {
@@ -1853,6 +1883,8 @@ private fun ScheduleTimelineCard(
 
 @Composable
 private fun RemoteUrlDialog(
+    glassTheme: Boolean,
+    onGlassThemeChange: (Boolean) -> Unit,
     currentUrl: String,
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
@@ -1865,12 +1897,54 @@ private fun RemoteUrlDialog(
         shape = RoundedCornerShape(22.dp),
         title = {
             Text(
-                text = "URL GitHub Raw JSON",
+                text = "Pengaturan",
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Tema Tampilan",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(false to "Standar", true to "Liquid Glass").forEach { (isGlass, label) ->
+                        val selected = glassTheme == isGlass
+                        Surface(
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onGlassThemeChange(isGlass) }
+                        ) {
+                            Text(
+                                text = label,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 10.dp)
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = "Tema juga diterapkan pada widget layar utama.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text(
                     text = "Masukkan URL raw jadwal_serpong.json dari repository GitHub Anda.",
                     style = MaterialTheme.typography.bodySmall,

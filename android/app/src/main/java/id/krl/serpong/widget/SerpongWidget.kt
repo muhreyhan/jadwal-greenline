@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.ImageProvider
 import androidx.glance.GlanceTheme
 import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
@@ -44,6 +45,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import id.krl.serpong.MainActivity
+import id.krl.serpong.R
 import id.krl.serpong.data.ScheduleCalculator
 import id.krl.serpong.data.ScheduleRepository
 import id.krl.serpong.data.SettingsStore
@@ -111,6 +113,7 @@ class SerpongWidget : GlanceAppWidget() {
         val stations = document.availableStations()
         val fallbackStation = settings.widgetStationCode
         val fallbackDirection = settings.widgetDirection
+        val glass = settings.glassThemeEnabled
 
         provideContent {
             val prefs = currentState<Preferences>()
@@ -141,7 +144,8 @@ class SerpongWidget : GlanceAppWidget() {
                     direction = direction,
                     upcoming = upcoming,
                     isWeekend = isWeekend,
-                    refreshedAt = refreshedAt
+                    refreshedAt = refreshedAt,
+                    glass = glass
                 )
             }
         }
@@ -187,13 +191,15 @@ private fun WidgetContent(
     direction: Direction,
     upcoming: List<ScheduleItemState>,
     isWeekend: Boolean,
-    refreshedAt: String
+    refreshedAt: String,
+    glass: Boolean
 ) {
     val bgColor = ColorProvider(Color(0xFF082C1E))
-    val surfaceColor = ColorProvider(Color(0xFF113F2C))
-    val nextCardColor = ColorProvider(Color(0xFF18563C))
+    // Liquid Glass: lapisan translusen putih/emerald di atas latar kaca; Standar: hijau solid.
+    val surfaceColor = ColorProvider(if (glass) Color(0x1AFFFFFF) else Color(0xFF113F2C))
+    val nextCardColor = ColorProvider(if (glass) Color(0x4D10B981) else Color(0xFF18563C))
     val activeChipColor = ColorProvider(Color(0xFF34D399))
-    val inactiveChipColor = ColorProvider(Color(0xFF0E3525))
+    val inactiveChipColor = ColorProvider(if (glass) Color(0x14FFFFFF) else Color(0xFF0E3525))
     val textPrimary = ColorProvider(Color(0xFFFFFFFF))
     val textOnAccent = ColorProvider(Color(0xFF042F1E))
     val textSecondary = ColorProvider(Color(0xFFA7D7BE))
@@ -204,7 +210,13 @@ private fun WidgetContent(
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(bgColor)
+            .then(
+                if (glass) {
+                    GlanceModifier.background(ImageProvider(R.drawable.widget_glass_bg))
+                } else {
+                    GlanceModifier.background(bgColor)
+                }
+            )
             .padding(12.dp)
             .cornerRadius(20.dp)
     ) {

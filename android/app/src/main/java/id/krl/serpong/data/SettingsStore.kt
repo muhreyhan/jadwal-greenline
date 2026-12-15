@@ -64,6 +64,10 @@ class SettingsStore(context: Context) {
         }
         set(value) = prefs.edit().putString(KEY_RETURN_WINDOW, value.name).apply()
 
+    var glassThemeEnabled: Boolean
+        get() = prefs.getBoolean(KEY_GLASS_THEME, true)
+        set(value) = prefs.edit().putBoolean(KEY_GLASS_THEME, value).apply()
+
     fun resetRemoteUrl() {
         prefs.edit().remove(KEY_REMOTE_URL).apply()
     }
@@ -80,5 +84,6 @@ class SettingsStore(context: Context) {
         private const val KEY_WIDGET_DIRECTION = "widget_direction"
         private const val KEY_TARGET_ARRIVAL_MINUTES = "target_arrival_minutes"
         private const val KEY_RETURN_WINDOW = "return_window"
+        private const val KEY_GLASS_THEME = "glass_theme_enabled"
     }
 }

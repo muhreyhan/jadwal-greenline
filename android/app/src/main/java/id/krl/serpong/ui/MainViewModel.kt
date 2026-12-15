@@ -58,6 +58,7 @@ data class MainUiState(
     val isWeekend: Boolean = false,
     val isSyncing: Boolean = false,
     val autoSyncEnabled: Boolean = false,
+    val glassTheme: Boolean = true,
     val remoteUrl: String = ""
 )
 
@@ -74,6 +75,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             targetArrivalTime = settings.targetArrivalTime,
             selectedReturnWindow = settings.returnWindow,
             autoSyncEnabled = settings.autoSyncEnabled,
+            glassTheme = settings.glassThemeEnabled,
             remoteUrl = settings.remoteUrl,
             isWeekend = ScheduleCalculator.isWeekend()
         )
@@ -150,6 +152,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 else "Auto-sync mingguan dinonaktifkan."
             )
         }
+    }
+
+    fun toggleGlassTheme(enabled: Boolean) {
+        settings.glassThemeEnabled = enabled
+        _uiState.update { it.copy(glassTheme = enabled) }
+        viewModelScope.launch { SerpongWidget.syncAll(getApplication()) }
     }
 
     fun updateRemoteUrl(newUrl: String) {
