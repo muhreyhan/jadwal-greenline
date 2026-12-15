@@ -5,14 +5,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
@@ -20,8 +25,9 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.itemsIndexed
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.updateAll
+import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -32,6 +38,7 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -51,26 +58,44 @@ class SerpongWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SerpongWidget()
 }
 
+private val KEY_STATION_CODE = stringPreferencesKey("widget_station_code")
+private val KEY_DIRECTION = stringPreferencesKey("widget_direction")
+private val KEY_REFRESH_TICK = longPreferencesKey("widget_refresh_tick")
+
 class SerpongWidget : GlanceAppWidget() {
+
+    override val stateDefinition = PreferencesGlanceStateDefinition
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repository = ScheduleRepository(context)
         val settings = SettingsStore(context)
         val document = repository.loadSchedules()
         val stations = document.availableStations()
-        val activeStation = document.stationGroup(settings.widgetStationCode)
-        val direction = settings.widgetDirection
-        val upcoming = ScheduleCalculator.nextDepartures(
-            document = document,
-            direction = direction,
-            stationCode = activeStation.stationCode,
-            limit = 20
-        )
-        val isWeekend = ScheduleCalculator.isWeekend()
-        val refreshedAt = LocalTime.now(ZoneId.of("Asia/Jakarta"))
-            .format(DateTimeFormatter.ofPattern("HH:mm"))
+        val fallbackStation = settings.widgetStationCode
+        val fallbackDirection = settings.widgetDirection
 
         provideContent {
+            val prefs = currentState<Preferences>()
+            val stationCode = prefs[KEY_STATION_CODE] ?: fallbackStation
+            val directionName = prefs[KEY_DIRECTION] ?: fallbackDirection.name
+            val direction = runCatching { Direction.valueOf(directionName) }
+                .getOrDefault(fallbackDirection)
+
+            // Read tick so refresh action forces recomputation
+            @Suppress("UNUSED_VARIABLE")
+            val tick = prefs[KEY_REFRESH_TICK] ?: 0L
+
+            val activeStation = document.stationGroup(stationCode)
+            val upcoming = ScheduleCalculator.nextDepartures(
+                document = document,
+                direction = direction,
+                stationCode = activeStation.stationCode,
+                limit = 20
+            )
+            val isWeekend = ScheduleCalculator.isWeekend()
+            val refreshedAt = LocalTime.now(ZoneId.of("Asia/Jakarta"))
+                .format(DateTimeFormatter.ofPattern("HH:mm"))
+
             GlanceTheme {
                 WidgetContent(
                     stations = stations,
@@ -80,6 +105,22 @@ class SerpongWidget : GlanceAppWidget() {
                     isWeekend = isWeekend,
                     refreshedAt = refreshedAt
                 )
+            }
+        }
+    }
+
+    companion object {
+        suspend fun syncAll(context: Context, stationCode: String? = null) {
+            val manager = GlanceAppWidgetManager(context)
+            val ids = manager.getGlanceIds(SerpongWidget::class.java)
+            ids.forEach { glanceId ->
+                updateAppWidgetState(context, glanceId) { prefs ->
+                    if (stationCode != null) {
+                        prefs[KEY_STATION_CODE] = stationCode
+                    }
+                    prefs[KEY_REFRESH_TICK] = System.currentTimeMillis()
+                }
+                SerpongWidget().update(context, glanceId)
             }
         }
     }
@@ -97,7 +138,11 @@ class SetDirectionAction : ActionCallback {
         val raw = parameters[DirectionParamKey] ?: return
         val newDirection = runCatching { Direction.valueOf(raw) }.getOrNull() ?: return
         SettingsStore(context).widgetDirection = newDirection
-        SerpongWidget().updateAll(context)
+        updateAppWidgetState(context, glanceId) { prefs ->
+            prefs[KEY_DIRECTION] = newDirection.name
+            prefs[KEY_REFRESH_TICK] = System.currentTimeMillis()
+        }
+        SerpongWidget().update(context, glanceId)
     }
 }
 
@@ -111,7 +156,11 @@ class SetStationAction : ActionCallback {
         val settings = SettingsStore(context)
         settings.widgetStationCode = code
         settings.selectedStationCode = code
-        SerpongWidget().updateAll(context)
+        updateAppWidgetState(context, glanceId) { prefs ->
+            prefs[KEY_STATION_CODE] = code
+            prefs[KEY_REFRESH_TICK] = System.currentTimeMillis()
+        }
+        SerpongWidget().update(context, glanceId)
     }
 }
 
@@ -121,7 +170,10 @@ class RefreshWidgetAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters
     ) {
-        SerpongWidget().updateAll(context)
+        updateAppWidgetState(context, glanceId) { prefs ->
+            prefs[KEY_REFRESH_TICK] = System.currentTimeMillis()
+        }
+        SerpongWidget().update(context, glanceId)
     }
 }
 
@@ -194,8 +246,8 @@ private fun WidgetContent(
                 modifier = GlanceModifier
                     .background(surfaceColor)
                     .cornerRadius(10.dp)
-                    .clickable(actionRunCallback<RefreshWidgetAction>())
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .clickable(actionRunCallback<RefreshWidgetAction>()),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -229,13 +281,10 @@ private fun WidgetContent(
                         inactiveColor = inactiveChipColor,
                         textOnActive = textOnAccent,
                         textInactive = textSecondary,
-                        modifier = GlanceModifier
-                            .defaultWeight()
-                            .clickable(
-                                actionRunCallback<SetStationAction>(
-                                    actionParametersOf(StationParamKey to station.stationCode)
-                                )
-                            )
+                        onClick = actionRunCallback<SetStationAction>(
+                            actionParametersOf(StationParamKey to station.stationCode)
+                        ),
+                        modifier = GlanceModifier.defaultWeight()
                     )
                     if (idx < stations.lastIndex) {
                         Spacer(modifier = GlanceModifier.width(4.dp))
@@ -261,13 +310,10 @@ private fun WidgetContent(
                 inactiveColor = inactiveChipColor,
                 textOnActive = textOnAccent,
                 textInactive = textSecondary,
-                modifier = GlanceModifier
-                    .defaultWeight()
-                    .clickable(
-                        actionRunCallback<SetDirectionAction>(
-                            actionParametersOf(DirectionParamKey to Direction.TANAH_ABANG.name)
-                        )
-                    )
+                onClick = actionRunCallback<SetDirectionAction>(
+                    actionParametersOf(DirectionParamKey to Direction.TANAH_ABANG.name)
+                ),
+                modifier = GlanceModifier.defaultWeight()
             )
             Spacer(modifier = GlanceModifier.width(4.dp))
             WidgetChip(
@@ -277,13 +323,10 @@ private fun WidgetContent(
                 inactiveColor = inactiveChipColor,
                 textOnActive = textOnAccent,
                 textInactive = textSecondary,
-                modifier = GlanceModifier
-                    .defaultWeight()
-                    .clickable(
-                        actionRunCallback<SetDirectionAction>(
-                            actionParametersOf(DirectionParamKey to Direction.RANGKASBITUNG.name)
-                        )
-                    )
+                onClick = actionRunCallback<SetDirectionAction>(
+                    actionParametersOf(DirectionParamKey to Direction.RANGKASBITUNG.name)
+                ),
+                modifier = GlanceModifier.defaultWeight()
             )
         }
 
@@ -387,13 +430,15 @@ private fun WidgetChip(
     inactiveColor: ColorProvider,
     textOnActive: ColorProvider,
     textInactive: ColorProvider,
+    onClick: Action,
     modifier: GlanceModifier = GlanceModifier
 ) {
     Box(
         modifier = modifier
             .background(if (selected) activeColor else inactiveColor)
             .cornerRadius(9.dp)
-            .padding(vertical = 5.dp, horizontal = 8.dp),
+            .padding(vertical = 6.dp, horizontal = 8.dp)
+            .clickable(onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(

@@ -99,7 +99,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(selectedStationCode = stationCode) }
         recomputeSchedules()
         viewModelScope.launch {
-            SerpongWidget().updateAll(getApplication())
+            SerpongWidget.syncAll(getApplication(), stationCode = stationCode)
         }
     }
 
@@ -148,7 +148,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 is SyncResult.Updated -> {
                     cachedDocument = repository.loadSchedules()
                     recomputeSchedules()
-                    SerpongWidget().updateAll(getApplication())
+                    SerpongWidget.syncAll(getApplication())
                     _events.emit("Jadwal diperbarui (${result.totalSchedules} kereta).")
                 }
                 is SyncResult.AlreadyUpToDate -> {

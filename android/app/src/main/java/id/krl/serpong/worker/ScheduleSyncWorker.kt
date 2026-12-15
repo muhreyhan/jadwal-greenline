@@ -1,7 +1,6 @@
 package id.krl.serpong.worker
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import id.krl.serpong.data.ScheduleRepository
@@ -24,7 +23,7 @@ class ScheduleSyncWorker(
         val repository = ScheduleRepository(applicationContext)
         return when (repository.syncFromRemote(url)) {
             is SyncResult.Updated -> {
-                SerpongWidget().updateAll(applicationContext)
+                SerpongWidget.syncAll(applicationContext)
                 Result.success()
             }
             is SyncResult.AlreadyUpToDate -> Result.success()
