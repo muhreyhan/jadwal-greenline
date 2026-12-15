@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jadwal Greenline</string>
+    <string name="widget_name">Jadwal Greenline</string>
+    <string name="widget_description">Menampilkan jadwal KRL Green Line terdekat dari Stasiun Serpong &amp; Jurangmangu.</string>
+</resources>

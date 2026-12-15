@@ -1,0 +1,44 @@
+# Gradle & Android build outputs
+.gradle/
+**/.gradle/
+build/
+**/build/
+.cxx/
+captures/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Kotlin & Android Studio / IntelliJ
+.kotlin/
+**/.kotlin/
+*.iml
+.idea/
+**/.idea/
+local.properties
+**/local.properties
+.navigation/
+
+# Signing keys & secrets
+*.jks
+*.keystore
+keystore.properties
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+*.swo
+*~

@@ -1,0 +1,43 @@
+name: Update Jadwal KRL Serpong
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Jalankan setiap hari Senin pukul 00:00 WIB (17:00 UTC Minggu)
+    - cron: "0 17 * * 0"
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run KRL schedule scraper
+        run: python scraper.py --output data/jadwal_serpong.json
+
+      - name: Validate generated JSON
+        run: python scraper.py --validate-only --output data/jadwal_serpong.json
+
+      - name: Commit and push if schedule changed
+        run: |
+          if git diff --quiet data/jadwal_serpong.json; then
+            echo "Jadwal tidak berubah."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/jadwal_serpong.json
+          git commit -m "chore(data): update jadwal KRL Serpong"
+          git push

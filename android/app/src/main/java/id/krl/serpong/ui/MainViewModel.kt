@@ -1,0 +1,216 @@
+package id.krl.serpong.ui
+
+import android.app.Application
+import androidx.glance.appwidget.updateAll
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import id.krl.serpong.data.DepartureRecommendation
+import id.krl.serpong.data.RecommendationCalculator
+import id.krl.serpong.data.ReturnWindow
+import id.krl.serpong.data.ScheduleCalculator
+import id.krl.serpong.data.ScheduleRepository
+import id.krl.serpong.data.SettingsStore
+import id.krl.serpong.data.model.Direction
+import id.krl.serpong.data.model.ScheduleDocument
+import id.krl.serpong.data.model.ScheduleItemState
+import id.krl.serpong.data.model.StationScheduleGroup
+import id.krl.serpong.data.model.SyncResult
+import id.krl.serpong.widget.SerpongWidget
+import id.krl.serpong.worker.SyncScheduler
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+enum class MainTab(val label: String) {
+    TANAH_ABANG("Tanah Abang"),
+    RANGKASBITUNG("Rangkasbitung"),
+    REKOMENDASI("Rekomendasi")
+}
+
+data class MainUiState(
+    val selectedTab: MainTab = MainTab.TANAH_ABANG,
+    val selectedDirection: Direction = Direction.TANAH_ABANG,
+    val stations: List<StationScheduleGroup> = emptyList(),
+    val selectedStationCode: String = "SRP",
+    val selectedStationName: String = "SERPONG",
+    val travelToTanahAbangMinutes: Long = 40L,
+    val schedules: List<ScheduleItemState> = emptyList(),
+    val nextTrainIndex: Int = -1,
+    val nextTrain: ScheduleItemState? = null,
+    val targetArrivalTime: LocalTime = LocalTime.of(7, 0),
+    val morningRecommendations: List<DepartureRecommendation> = emptyList(),
+    val selectedReturnWindow: ReturnWindow = ReturnWindow.PEAK_EVENING,
+    val currentTimeText: String = "",
+    val lastUpdatedText: String = "-",
+    val isWeekend: Boolean = false,
+    val isSyncing: Boolean = false,
+    val autoSyncEnabled: Boolean = false,
+    val remoteUrl: String = ""
+)
+
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository = ScheduleRepository(application)
+    private val settings = SettingsStore(application)
+    private var cachedDocument: ScheduleDocument? = null
+
+    private val _uiState = MutableStateFlow(
+        MainUiState(
+            selectedStationCode = settings.selectedStationCode,
+            targetArrivalTime = settings.targetArrivalTime,
+            selectedReturnWindow = settings.returnWindow,
+            autoSyncEnabled = settings.autoSyncEnabled,
+            remoteUrl = settings.remoteUrl,
+            isWeekend = ScheduleCalculator.isWeekend()
+        )
+    )
+    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    private val _events = MutableSharedFlow<String>()
+    val events: SharedFlow<String> = _events.asSharedFlow()
+
+    init {
+        loadLocalSchedules()
+        startMinuteTicker()
+    }
+
+    fun selectTab(tab: MainTab) {
+        val direction = when (tab) {
+            MainTab.TANAH_ABANG -> Direction.TANAH_ABANG
+            MainTab.RANGKASBITUNG -> Direction.RANGKASBITUNG
+            MainTab.REKOMENDASI -> _uiState.value.selectedDirection
+        }
+        _uiState.update { it.copy(selectedTab = tab, selectedDirection = direction) }
+        recomputeSchedules()
+    }
+
+    fun selectStation(stationCode: String) {
+        settings.selectedStationCode = stationCode
+        settings.widgetStationCode = stationCode
+        _uiState.update { it.copy(selectedStationCode = stationCode) }
+        recomputeSchedules()
+        viewModelScope.launch {
+            SerpongWidget().updateAll(getApplication())
+        }
+    }
+
+    fun selectTargetArrival(time: LocalTime) {
+        settings.targetArrivalTime = time
+        _uiState.update { it.copy(targetArrivalTime = time) }
+        recomputeSchedules()
+    }
+
+    fun selectReturnWindow(window: ReturnWindow) {
+        settings.returnWindow = window
+        _uiState.update { it.copy(selectedReturnWindow = window) }
+    }
+
+    fun refreshNow() {
+        recomputeSchedules()
+    }
+
+    fun toggleAutoSync(enabled: Boolean) {
+        settings.autoSyncEnabled = enabled
+        SyncScheduler.setWeeklySyncEnabled(getApplication(), enabled)
+        _uiState.update { it.copy(autoSyncEnabled = enabled) }
+        viewModelScope.launch {
+            _events.emit(
+                if (enabled) "Auto-sync mingguan diaktifkan."
+                else "Auto-sync mingguan dinonaktifkan."
+            )
+        }
+    }
+
+    fun updateRemoteUrl(newUrl: String) {
+        settings.remoteUrl = newUrl
+        _uiState.update { it.copy(remoteUrl = settings.remoteUrl) }
+    }
+
+    fun resetRemoteUrl() {
+        settings.resetRemoteUrl()
+        _uiState.update { it.copy(remoteUrl = settings.remoteUrl) }
+    }
+
+    fun syncFromGitHub() {
+        if (_uiState.value.isSyncing) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSyncing = true) }
+            when (val result = repository.syncFromRemote(_uiState.value.remoteUrl)) {
+                is SyncResult.Updated -> {
+                    cachedDocument = repository.loadSchedules()
+                    recomputeSchedules()
+                    SerpongWidget().updateAll(getApplication())
+                    _events.emit("Jadwal diperbarui (${result.totalSchedules} kereta).")
+                }
+                is SyncResult.AlreadyUpToDate -> {
+                    _events.emit("Jadwal sudah versi terbaru.")
+                }
+                is SyncResult.Error -> {
+                    _events.emit(result.message)
+                }
+            }
+            _uiState.update { it.copy(isSyncing = false) }
+        }
+    }
+
+    private fun loadLocalSchedules() {
+        viewModelScope.launch {
+            cachedDocument = repository.loadSchedules()
+            recomputeSchedules()
+        }
+    }
+
+    private fun recomputeSchedules() {
+        val doc = cachedDocument ?: return
+        val stationCode = _uiState.value.selectedStationCode
+        val stationGroup = doc.stationGroup(stationCode)
+        val direction = _uiState.value.selectedDirection
+        val targetArrival = _uiState.value.targetArrivalTime
+        val items = ScheduleCalculator.computeDaySchedules(
+            document = doc,
+            direction = direction,
+            stationCode = stationGroup.stationCode
+        )
+        val nextIndex = items.indexOfFirst { it.isNext }
+        val recommendations = RecommendationCalculator.recommendMorningDepartures(
+            document = doc,
+            stationCode = stationGroup.stationCode,
+            targetArrival = targetArrival
+        )
+        val nowWib = LocalTime.now(ZoneId.of("Asia/Jakarta"))
+            .format(DateTimeFormatter.ofPattern("HH:mm"))
+        _uiState.update {
+            it.copy(
+                stations = doc.availableStations(),
+                selectedStationCode = stationGroup.stationCode,
+                selectedStationName = stationGroup.stationName,
+                travelToTanahAbangMinutes = stationGroup.travelToTanahAbangMinutes,
+                schedules = items,
+                nextTrainIndex = nextIndex,
+                nextTrain = items.getOrNull(nextIndex),
+                morningRecommendations = recommendations,
+                currentTimeText = "$nowWib WIB",
+                lastUpdatedText = ScheduleCalculator.formatLastUpdated(doc.lastUpdated),
+                isWeekend = ScheduleCalculator.isWeekend()
+            )
+        }
+    }
+
+    private fun startMinuteTicker() {
+        viewModelScope.launch {
+            while (true) {
+                delay(30_000L)
+                recomputeSchedules()
+            }
+        }
+    }
+}
