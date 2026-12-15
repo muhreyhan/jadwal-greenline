@@ -11,6 +11,22 @@ import java.util.concurrent.TimeUnit
 object SyncScheduler {
 
     private const val WEEKLY_SYNC_WORK_NAME = "krl_serpong_weekly_sync"
+    private const val WIDGET_REFRESH_WORK_NAME = "krl_serpong_widget_refresh"
+
+    /** Menyegarkan widget tiap 15 menit (minimum WorkManager) agar "kereta berikutnya" tidak basi. */
+    fun setWidgetRefreshEnabled(context: Context, enabled: Boolean) {
+        val workManager = WorkManager.getInstance(context.applicationContext)
+        if (!enabled) {
+            workManager.cancelUniqueWork(WIDGET_REFRESH_WORK_NAME)
+            return
+        }
+        val request = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES).build()
+        workManager.enqueueUniquePeriodicWork(
+            WIDGET_REFRESH_WORK_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            request
+        )
+    }
 
     fun setWeeklySyncEnabled(context: Context, enabled: Boolean) {
         val workManager = WorkManager.getInstance(context.applicationContext)

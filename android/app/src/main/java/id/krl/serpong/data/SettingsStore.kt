@@ -68,6 +68,24 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_GLASS_THEME, true)
         set(value) = prefs.edit().putBoolean(KEY_GLASS_THEME, value).apply()
 
+    /** Pilihan manual mode widget (null = otomatis menurut jam). */
+    var widgetModeOverride: TripMode?
+        get() = prefs.getString(KEY_WIDGET_MODE_OVERRIDE, null)
+            ?.let { runCatching { TripMode.valueOf(it) }.getOrNull() }
+        set(value) {
+            if (value == null) prefs.edit().remove(KEY_WIDGET_MODE_OVERRIDE).apply()
+            else prefs.edit().putString(KEY_WIDGET_MODE_OVERRIDE, value.name).apply()
+        }
+
+    /** Mode otomatis saat pilihan manual dibuat; pilihan manual gugur jika mode otomatis berganti. */
+    var widgetModeOverrideAuto: TripMode?
+        get() = prefs.getString(KEY_WIDGET_MODE_OVERRIDE_AUTO, null)
+            ?.let { runCatching { TripMode.valueOf(it) }.getOrNull() }
+        set(value) {
+            if (value == null) prefs.edit().remove(KEY_WIDGET_MODE_OVERRIDE_AUTO).apply()
+            else prefs.edit().putString(KEY_WIDGET_MODE_OVERRIDE_AUTO, value.name).apply()
+        }
+
     fun resetRemoteUrl() {
         prefs.edit().remove(KEY_REMOTE_URL).apply()
     }
@@ -85,5 +103,7 @@ class SettingsStore(context: Context) {
         private const val KEY_TARGET_ARRIVAL_MINUTES = "target_arrival_minutes"
         private const val KEY_RETURN_WINDOW = "return_window"
         private const val KEY_GLASS_THEME = "glass_theme_enabled"
+        private const val KEY_WIDGET_MODE_OVERRIDE = "widget_mode_override"
+        private const val KEY_WIDGET_MODE_OVERRIDE_AUTO = "widget_mode_override_auto"
     }
 }

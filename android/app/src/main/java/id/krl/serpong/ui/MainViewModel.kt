@@ -55,6 +55,8 @@ data class MainUiState(
     val isSyncing: Boolean = false,
     val autoSyncEnabled: Boolean = false,
     val glassTheme: Boolean = true,
+    /** Widget meminta pemilih stasiun kerja dibuka. */
+    val openPickerRequest: Boolean = false,
     val remoteUrl: String = ""
 )
 
@@ -97,6 +99,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         recomputeSchedules()
     }
 
+    /** Dipanggil saat aplikasi dibuka dari widget. */
+    fun handleWidgetLaunch(mode: TripMode?, openPicker: Boolean) {
+        _uiState.update {
+            it.copy(
+                mode = mode ?: it.mode,
+                openPickerRequest = openPicker || it.openPickerRequest
+            )
+        }
+        recomputeSchedules()
+    }
+
+    fun consumePickerRequest() {
+        _uiState.update { it.copy(openPickerRequest = false) }
+    }
+
+    /** Stasiun awal/tujuan bisa diubah dari widget saat aplikasi di latar belakang. */
+    fun reloadStationPreferences() {
+        _uiState.update {
+            it.copy(
+                selectedStationCode = settings.selectedStationCode,
+                selectedDestinationCode = settings.selectedDestinationCode
+            )
+        }
+        recomputeSchedules()
+    }
+
     fun toggleShowPassed() {
         _uiState.update { it.copy(showPassedTrips = !it.showPassedTrips) }
     }
@@ -117,7 +145,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         recomputeSchedules()
         viewModelScope.launch {
-            SerpongWidget.syncAll(getApplication(), stationCode = stationCode)
+            SerpongWidget.syncAll(getApplication())
         }
     }
 

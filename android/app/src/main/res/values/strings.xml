@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Jadwal Greenline</string>
     <string name="widget_name">Jadwal Greenline</string>
-    <string name="widget_description">Menampilkan jadwal KRL Green Line terdekat dari Stasiun Serpong &amp; Jurangmangu.</string>
+    <string name="widget_description">Berangkat (sebelum jam 12) dan pulang kerja: stasiun awal, stasiun tujuan, dan kereta berikutnya. Perbesar widget untuk melihat daftar jadwal.</string>
 </resources>

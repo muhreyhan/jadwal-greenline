@@ -139,6 +139,14 @@ fun MainScreen(viewModel: MainViewModel) {
         }
     }
 
+    // Widget meminta pemilih stasiun kerja langsung terbuka.
+    LaunchedEffect(state.openPickerRequest) {
+        if (state.openPickerRequest) {
+            showDestinationDialog = true
+            viewModel.consumePickerRequest()
+        }
+    }
+
     val isDeparture = state.mode == TripMode.BERANGKAT
     val homeName = state.selectedStationName.toTitleCase()
     val workName = GreenLineRoute.findStation(state.selectedDestinationCode)?.name ?: "Tanah Abang"
@@ -2022,7 +2030,7 @@ private fun RemoteUrlDialog(
                     }
                 }
                 Text(
-                    text = "Tema juga diterapkan pada widget layar utama.",
+                    text = "Tema juga diterapkan pada widget. Stasiun awal & tujuan widget mengikuti pilihan Anda di layar utama; di widget, ketuk stasiun rumah untuk mengganti (Serpong ⇄ Jurangmangu) dan ketuk stasiun kerja untuk memilih ulang.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
